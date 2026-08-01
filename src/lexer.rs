@@ -268,7 +268,7 @@ fn parse_hex_float(s: &str) -> f64 {
         s
     };
 
-    let (main_str, exp_str) = if let Some(p_pos) = body.find(|c| c == 'p' || c == 'P') {
+    let (main_str, exp_str) = if let Some(p_pos) = body.find(['p', 'P']) {
         (&body[..p_pos], Some(&body[p_pos + 1..]))
     } else {
         (body, None)
@@ -307,6 +307,7 @@ fn parse_hex_float(s: &str) -> f64 {
 }
 
 #[cfg(test)]
+#[allow(clippy::approx_constant)]
 mod tests {
     use super::*;
 

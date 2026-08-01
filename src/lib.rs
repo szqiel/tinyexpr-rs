@@ -17,17 +17,17 @@ pub use parser::{Parser, TeBinding, TeVariable};
 /// Matches C `te_interp` behavior:
 /// - On success: returns evaluated result `f64`, populating `error` with `0` if provided.
 /// - On parse error: returns `f64::NAN`, populating `error` with 1-based character position if provided.
-pub fn interp(expression: &str, mut error: Option<&mut i32>) -> f64 {
+pub fn interp(expression: &str, error: Option<&mut i32>) -> f64 {
     let mut parser = Parser::new(expression, &[]);
     match parser.parse() {
         Ok(ast) => {
-            if let Some(err) = error.as_deref_mut() {
+            if let Some(err) = error {
                 *err = 0;
             }
             eval(&ast)
         }
         Err(parse_err) => {
-            if let Some(err) = error.as_deref_mut() {
+            if let Some(err) = error {
                 *err = parse_err.position as i32;
             }
             f64::NAN
@@ -38,8 +38,8 @@ pub fn interp(expression: &str, mut error: Option<&mut i32>) -> f64 {
 /// Parses expression string with custom variable/function bindings and returns an AST.
 ///
 /// Returns `Result<Expr, ParseError>` preserving full diagnostic error position and kind.
-pub fn compile<'a, 'b>(
-    expression: &'a str,
+pub fn compile<'b>(
+    expression: &str,
     variables: &'b [TeVariable<'b>],
 ) -> Result<Expr<'b>, ParseError> {
     let mut parser = Parser::new(expression, variables);

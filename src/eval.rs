@@ -23,16 +23,25 @@ pub enum FunctionFn {
     F7(Function7),
 }
 
+pub type Closure0 = Arc<dyn Fn() -> f64 + Send + Sync>;
+pub type Closure1 = Arc<dyn Fn(f64) -> f64 + Send + Sync>;
+pub type Closure2 = Arc<dyn Fn(f64, f64) -> f64 + Send + Sync>;
+pub type Closure3 = Arc<dyn Fn(f64, f64, f64) -> f64 + Send + Sync>;
+pub type Closure4 = Arc<dyn Fn(f64, f64, f64, f64) -> f64 + Send + Sync>;
+pub type Closure5 = Arc<dyn Fn(f64, f64, f64, f64, f64) -> f64 + Send + Sync>;
+pub type Closure6 = Arc<dyn Fn(f64, f64, f64, f64, f64, f64) -> f64 + Send + Sync>;
+pub type Closure7 = Arc<dyn Fn(f64, f64, f64, f64, f64, f64, f64) -> f64 + Send + Sync>;
+
 #[derive(Clone)]
 pub enum ClosureFn {
-    C0(Arc<dyn Fn() -> f64 + Send + Sync>),
-    C1(Arc<dyn Fn(f64) -> f64 + Send + Sync>),
-    C2(Arc<dyn Fn(f64, f64) -> f64 + Send + Sync>),
-    C3(Arc<dyn Fn(f64, f64, f64) -> f64 + Send + Sync>),
-    C4(Arc<dyn Fn(f64, f64, f64, f64) -> f64 + Send + Sync>),
-    C5(Arc<dyn Fn(f64, f64, f64, f64, f64) -> f64 + Send + Sync>),
-    C6(Arc<dyn Fn(f64, f64, f64, f64, f64, f64) -> f64 + Send + Sync>),
-    C7(Arc<dyn Fn(f64, f64, f64, f64, f64, f64, f64) -> f64 + Send + Sync>),
+    C0(Closure0),
+    C1(Closure1),
+    C2(Closure2),
+    C3(Closure3),
+    C4(Closure4),
+    C5(Closure5),
+    C6(Closure6),
+    C7(Closure7),
 }
 
 #[derive(Clone)]
@@ -51,6 +60,7 @@ impl<'a> VarBinding<'a> {
                 if ptr.is_null() {
                     f64::NAN
                 } else {
+                    // SAFETY: `ptr` was verified to be non-null above. The caller supplying a raw pointer via `TeBinding::RawPtr` guarantees that `ptr` points to a valid, properly aligned `f64` memory location live during evaluation.
                     unsafe { **ptr }
                 }
             }
@@ -58,8 +68,10 @@ impl<'a> VarBinding<'a> {
     }
 }
 
-// Safety wrapper for raw pointer in VarBinding if used in AST
+// SAFETY: `VarBinding` holds a raw pointer `*const f64` for C API compatibility. It performs no non-atomic mutations through `*const f64`. Moving `VarBinding` across threads (`Send`) is safe provided the pointed-to memory address remains valid during evaluation.
 unsafe impl<'a> Send for VarBinding<'a> {}
+
+// SAFETY: `VarBinding` raw pointer access is read-only via `*ptr` and thread-safe to reference across threads (`Sync`).
 unsafe impl<'a> Sync for VarBinding<'a> {}
 
 #[derive(Clone)]
@@ -121,11 +133,11 @@ pub fn eval<'a>(expr: &Expr<'a>) -> f64 {
 
 // Built-in functions matching C reference exactly
 pub fn pi() -> f64 {
-    3.14159265358979323846
+    std::f64::consts::PI
 }
 
 pub fn e() -> f64 {
-    2.71828182845904523536
+    std::f64::consts::E
 }
 
 type CULong = std::os::raw::c_ulong;
@@ -256,8 +268,8 @@ mod tests {
 
     #[test]
     fn test_builtin_math_functions() {
-        assert_eq!(pi(), 3.14159265358979323846);
-        assert_eq!(e(), 2.71828182845904523536);
+        assert_eq!(pi(), std::f64::consts::PI);
+        assert_eq!(e(), std::f64::consts::E);
         assert_eq!(fac(5.0), 120.0);
         assert_eq!(ncr(5.0, 2.0), 10.0);
         assert_eq!(npr(5.0, 2.0), 20.0);

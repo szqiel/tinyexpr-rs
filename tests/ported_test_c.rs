@@ -1,4 +1,5 @@
 //! 1:1 translation of reference/smoke.c (original tinyexpr test suite)
+#![allow(clippy::approx_constant)]
 
 use std::sync::Arc;
 use std::sync::Mutex;

@@ -11,7 +11,7 @@
 - [x] Wave 1: Tokenizer, Error Handling, Harness Skeleton (19 tests passing)
 - [x] Wave 2: Parser, Evaluator, Public API (29 tests passing)
 - [x] Wave 3: Test Suite Port & Differential Testing (45 total tests passing)
-- [ ] Wave 4: Benchmarking, Clippy Audit, Documentation
+- [x] Wave 4: Benchmarking, Clippy Audit, Documentation (DECISIONS.md & README.md finalized)
 
 ---
 

@@ -30,14 +30,14 @@ pub enum TeBinding<'a> {
     Func5(fn(f64, f64, f64, f64, f64) -> f64),
     Func6(fn(f64, f64, f64, f64, f64, f64) -> f64),
     Func7(fn(f64, f64, f64, f64, f64, f64, f64) -> f64),
-    Closure0(std::sync::Arc<dyn Fn() -> f64 + Send + Sync>),
-    Closure1(std::sync::Arc<dyn Fn(f64) -> f64 + Send + Sync>),
-    Closure2(std::sync::Arc<dyn Fn(f64, f64) -> f64 + Send + Sync>),
-    Closure3(std::sync::Arc<dyn Fn(f64, f64, f64) -> f64 + Send + Sync>),
-    Closure4(std::sync::Arc<dyn Fn(f64, f64, f64, f64) -> f64 + Send + Sync>),
-    Closure5(std::sync::Arc<dyn Fn(f64, f64, f64, f64, f64) -> f64 + Send + Sync>),
-    Closure6(std::sync::Arc<dyn Fn(f64, f64, f64, f64, f64, f64) -> f64 + Send + Sync>),
-    Closure7(std::sync::Arc<dyn Fn(f64, f64, f64, f64, f64, f64, f64) -> f64 + Send + Sync>),
+    Closure0(crate::eval::Closure0),
+    Closure1(crate::eval::Closure1),
+    Closure2(crate::eval::Closure2),
+    Closure3(crate::eval::Closure3),
+    Closure4(crate::eval::Closure4),
+    Closure5(crate::eval::Closure5),
+    Closure6(crate::eval::Closure6),
+    Closure7(crate::eval::Closure7),
 }
 
 pub struct Parser<'a, 'b> {
@@ -366,11 +366,9 @@ impl<'a, 'b> Parser<'a, 'b> {
             let arg = self.parse_expr()?;
             args.push(arg);
 
-            if i < arity - 1 {
-                if self.current_token != Token::Comma {
-                    let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
-                    return Err(ParseError::new(pos, ParseErrorKind::InvalidArity));
-                }
+            if i < arity - 1 && self.current_token != Token::Comma {
+                let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+                return Err(ParseError::new(pos, ParseErrorKind::InvalidArity));
             }
         }
 
@@ -405,11 +403,9 @@ impl<'a, 'b> Parser<'a, 'b> {
             let arg = self.parse_expr()?;
             args.push(arg);
 
-            if i < arity - 1 {
-                if self.current_token != Token::Comma {
-                    let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
-                    return Err(ParseError::new(pos, ParseErrorKind::InvalidArity));
-                }
+            if i < arity - 1 && self.current_token != Token::Comma {
+                let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+                return Err(ParseError::new(pos, ParseErrorKind::InvalidArity));
             }
         }
 
