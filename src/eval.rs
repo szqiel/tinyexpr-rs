@@ -128,6 +128,8 @@ pub fn e() -> f64 {
     2.71828182845904523536
 }
 
+type CULong = std::os::raw::c_ulong;
+
 pub fn fac(a: f64) -> f64 {
     if a < 0.0 {
         return f64::NAN;
@@ -136,13 +138,13 @@ pub fn fac(a: f64) -> f64 {
         return f64::INFINITY;
     }
     let ua = a as u32;
-    let mut result: u64 = 1;
+    let mut result: CULong = 1;
     for i in 1..=ua {
-        let i_u64 = i as u64;
-        if i_u64 > u64::MAX / result {
+        let i_ulong = i as CULong;
+        if i_ulong > CULong::MAX / result {
             return f64::INFINITY;
         }
-        result *= i_u64;
+        result *= i_ulong;
     }
     result as f64
 }
@@ -154,18 +156,21 @@ pub fn ncr(n: f64, r: f64) -> f64 {
     if n > (u32::MAX as f64) || r > (u32::MAX as f64) {
         return f64::INFINITY;
     }
-    let un = n as u32 as u64;
-    let mut ur = r as u32 as u64;
-    let mut result: u64 = 1;
+    let un = (n as u32) as CULong;
+    let mut ur = (r as u32) as CULong;
+    let mut result: CULong = 1;
     if ur > un / 2 {
-        ur = un - ur;
+        ur = un.wrapping_sub(ur);
     }
-    for i in 1..=ur {
-        if result > u64::MAX / (un - ur + i) {
+    let mut i: CULong = 1;
+    while i <= ur {
+        let term = un.wrapping_sub(ur).wrapping_add(i);
+        if term == 0 || result > CULong::MAX / term {
             return f64::INFINITY;
         }
-        result *= un - ur + i;
+        result *= term;
         result /= i;
+        i += 1;
     }
     result as f64
 }

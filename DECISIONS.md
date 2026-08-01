@@ -26,6 +26,10 @@
   - In `tinyexpr-rs`, the `interp(expression, error)` function mirrors this behavior: when parsing returns `Err(parse_err)`, it sets `*error = parse_err.position as i32` (if `error` is `Some`) and returns `f64::NAN`.
   - Primary Rust APIs return `Result<Expr, ParseError>`, preserving full diagnostic context without relying on `NAN` sentinels.
 - **Function/Closure Pointers**: Replaced untyped C `void *` pointers with typed function pointers and safe Rust closures.
+- **Test Suite Deviations (`_a+5` Error Position)**:
+  - In C `tinyexpr`, `_` is not recognized as a valid identifier start character by `isalpha()`, causing `_a+5` to fail immediately at position 1.
+  - In `tinyexpr-rs`, the lexer treats `_` as a valid identifier start character. Consequently, `_a` is tokenized as an identifier, and parsing fails at position 2 during variable lookup.
+
 
 ---
 

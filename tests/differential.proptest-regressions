@@ -1,0 +1,9 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc f2a283e7bbf3d83bee03eddb0ed134c5d7db636338c5c166b36d514470b5be6a # shrinks to expr = "ncr((-31.6005 ^ -44.6463), pi)"
+cc 82cb367bcd3e90a88ebc0684ddeee07096d852dad2e86b75b111677516ec18e9 # shrinks to expr = "fac(17.4439)"
+cc f801dab97508bc000cc49cc85e69708e806386aae4db28bef306e4e7bf11b4c1 # shrinks to expr = "fac(fac(-39.5418))"

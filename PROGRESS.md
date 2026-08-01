@@ -10,7 +10,7 @@
 - [x] Step 2: Rust Project Scaffolding
 - [x] Wave 1: Tokenizer, Error Handling, Harness Skeleton (19 tests passing)
 - [x] Wave 2: Parser, Evaluator, Public API (29 tests passing)
-- [ ] Wave 3: Test Suite Port & Differential Testing
+- [x] Wave 3: Test Suite Port & Differential Testing (45 total tests passing)
 - [ ] Wave 4: Benchmarking, Clippy Audit, Documentation
 
 ---
@@ -50,7 +50,7 @@
 - [x] Custom closure binding (Arity 0..7 with context)
 
 ### Testing & Verification
-- [ ] 1:1 translation of `smoke.c` (`tests/ported_test_c.rs`)
-- [x] Differential test harness (`tests/differential.rs` with GCC C reference binary compilation)
+- [x] 1:1 translation of `smoke.c` (`tests/ported_test_c.rs` - 11 test groups, 200+ assertions passing)
+- [x] Differential test harness (`tests/differential.rs` - GCC C reference binary compilation + 250 proptest iterations)
 - [ ] Criterion benchmark suite (`benches/bench.rs`)
 - [ ] Clippy zero-warning pass
