@@ -1,9 +1,269 @@
-//! Evaluation engine for TinyExpr AST expressions.
+//! Evaluation engine and built-in function library for TinyExpr AST expressions.
 
-use crate::parser::Expr;
+use std::sync::Arc;
 
-pub fn eval(expr: &Expr) -> f64 {
+pub type Function0 = fn() -> f64;
+pub type Function1 = fn(f64) -> f64;
+pub type Function2 = fn(f64, f64) -> f64;
+pub type Function3 = fn(f64, f64, f64) -> f64;
+pub type Function4 = fn(f64, f64, f64, f64) -> f64;
+pub type Function5 = fn(f64, f64, f64, f64, f64) -> f64;
+pub type Function6 = fn(f64, f64, f64, f64, f64, f64) -> f64;
+pub type Function7 = fn(f64, f64, f64, f64, f64, f64, f64) -> f64;
+
+#[derive(Clone)]
+pub enum FunctionFn {
+    F0(Function0),
+    F1(Function1),
+    F2(Function2),
+    F3(Function3),
+    F4(Function4),
+    F5(Function5),
+    F6(Function6),
+    F7(Function7),
+}
+
+#[derive(Clone)]
+pub enum ClosureFn {
+    C0(Arc<dyn Fn() -> f64 + Send + Sync>),
+    C1(Arc<dyn Fn(f64) -> f64 + Send + Sync>),
+    C2(Arc<dyn Fn(f64, f64) -> f64 + Send + Sync>),
+    C3(Arc<dyn Fn(f64, f64, f64) -> f64 + Send + Sync>),
+    C4(Arc<dyn Fn(f64, f64, f64, f64) -> f64 + Send + Sync>),
+    C5(Arc<dyn Fn(f64, f64, f64, f64, f64) -> f64 + Send + Sync>),
+    C6(Arc<dyn Fn(f64, f64, f64, f64, f64, f64) -> f64 + Send + Sync>),
+    C7(Arc<dyn Fn(f64, f64, f64, f64, f64, f64, f64) -> f64 + Send + Sync>),
+}
+
+#[derive(Clone)]
+pub enum VarBinding<'a> {
+    Value(f64),
+    Ref(&'a f64),
+    RawPtr(*const f64),
+}
+
+impl<'a> VarBinding<'a> {
+    pub fn get(&self) -> f64 {
+        match self {
+            VarBinding::Value(v) => *v,
+            VarBinding::Ref(r) => **r,
+            VarBinding::RawPtr(ptr) => {
+                if ptr.is_null() {
+                    f64::NAN
+                } else {
+                    unsafe { **ptr }
+                }
+            }
+        }
+    }
+}
+
+// Safety wrapper for raw pointer in VarBinding if used in AST
+unsafe impl<'a> Send for VarBinding<'a> {}
+unsafe impl<'a> Sync for VarBinding<'a> {}
+
+#[derive(Clone)]
+pub enum Expr<'a> {
+    Constant(f64),
+    Variable {
+        name: String,
+        binding: VarBinding<'a>,
+    },
+    FunctionCall {
+        name: String,
+        func: FunctionFn,
+        args: Vec<Expr<'a>>,
+        is_pure: bool,
+    },
+    ClosureCall {
+        name: String,
+        closure: ClosureFn,
+        args: Vec<Expr<'a>>,
+        is_pure: bool,
+    },
+}
+
+/// Evaluates an AST expression recursively.
+pub fn eval<'a>(expr: &Expr<'a>) -> f64 {
     match expr {
         Expr::Constant(val) => *val,
+        Expr::Variable { binding, .. } => binding.get(),
+        Expr::FunctionCall { func, args, .. } => {
+            let evaluated_args: Vec<f64> = args.iter().map(eval).collect();
+            match (func, evaluated_args.as_slice()) {
+                (FunctionFn::F0(f), []) => f(),
+                (FunctionFn::F1(f), [a0]) => f(*a0),
+                (FunctionFn::F2(f), [a0, a1]) => f(*a0, *a1),
+                (FunctionFn::F3(f), [a0, a1, a2]) => f(*a0, *a1, *a2),
+                (FunctionFn::F4(f), [a0, a1, a2, a3]) => f(*a0, *a1, *a2, *a3),
+                (FunctionFn::F5(f), [a0, a1, a2, a3, a4]) => f(*a0, *a1, *a2, *a3, *a4),
+                (FunctionFn::F6(f), [a0, a1, a2, a3, a4, a5]) => f(*a0, *a1, *a2, *a3, *a4, *a5),
+                (FunctionFn::F7(f), [a0, a1, a2, a3, a4, a5, a6]) => f(*a0, *a1, *a2, *a3, *a4, *a5, *a6),
+                _ => f64::NAN,
+            }
+        }
+        Expr::ClosureCall { closure, args, .. } => {
+            let evaluated_args: Vec<f64> = args.iter().map(eval).collect();
+            match (closure, evaluated_args.as_slice()) {
+                (ClosureFn::C0(c), []) => c(),
+                (ClosureFn::C1(c), [a0]) => c(*a0),
+                (ClosureFn::C2(c), [a0, a1]) => c(*a0, *a1),
+                (ClosureFn::C3(c), [a0, a1, a2]) => c(*a0, *a1, *a2),
+                (ClosureFn::C4(c), [a0, a1, a2, a3]) => c(*a0, *a1, *a2, *a3),
+                (ClosureFn::C5(c), [a0, a1, a2, a3, a4]) => c(*a0, *a1, *a2, *a3, *a4),
+                (ClosureFn::C6(c), [a0, a1, a2, a3, a4, a5]) => c(*a0, *a1, *a2, *a3, *a4, *a5),
+                (ClosureFn::C7(c), [a0, a1, a2, a3, a4, a5, a6]) => c(*a0, *a1, *a2, *a3, *a4, *a5, *a6),
+                _ => f64::NAN,
+            }
+        }
+    }
+}
+
+// Built-in functions matching C reference exactly
+pub fn pi() -> f64 {
+    3.14159265358979323846
+}
+
+pub fn e() -> f64 {
+    2.71828182845904523536
+}
+
+pub fn fac(a: f64) -> f64 {
+    if a < 0.0 {
+        return f64::NAN;
+    }
+    if a > (u32::MAX as f64) {
+        return f64::INFINITY;
+    }
+    let ua = a as u32;
+    let mut result: u64 = 1;
+    for i in 1..=ua {
+        let i_u64 = i as u64;
+        if i_u64 > u64::MAX / result {
+            return f64::INFINITY;
+        }
+        result *= i_u64;
+    }
+    result as f64
+}
+
+pub fn ncr(n: f64, r: f64) -> f64 {
+    if n < 0.0 || r < 0.0 || n < r {
+        return f64::NAN;
+    }
+    if n > (u32::MAX as f64) || r > (u32::MAX as f64) {
+        return f64::INFINITY;
+    }
+    let un = n as u32 as u64;
+    let mut ur = r as u32 as u64;
+    let mut result: u64 = 1;
+    if ur > un / 2 {
+        ur = un - ur;
+    }
+    for i in 1..=ur {
+        if result > u64::MAX / (un - ur + i) {
+            return f64::INFINITY;
+        }
+        result *= un - ur + i;
+        result /= i;
+    }
+    result as f64
+}
+
+pub fn npr(n: f64, r: f64) -> f64 {
+    ncr(n, r) * fac(r)
+}
+
+pub fn add(a: f64, b: f64) -> f64 {
+    a + b
+}
+
+pub fn sub(a: f64, b: f64) -> f64 {
+    a - b
+}
+
+pub fn mul(a: f64, b: f64) -> f64 {
+    a * b
+}
+
+pub fn divide(a: f64, b: f64) -> f64 {
+    a / b
+}
+
+pub fn pow(a: f64, b: f64) -> f64 {
+    a.powf(b)
+}
+
+pub fn fmod(a: f64, b: f64) -> f64 {
+    a % b
+}
+
+pub fn negate(a: f64) -> f64 {
+    -a
+}
+
+pub fn comma(_a: f64, b: f64) -> f64 {
+    b
+}
+
+#[derive(Clone)]
+pub struct BuiltinVar {
+    pub name: &'static str,
+    pub func: FunctionFn,
+    pub arity: usize,
+}
+
+// Builtin functions table in alphabetical order for binary search
+pub static BUILTIN_FUNCTIONS: &[BuiltinVar] = &[
+    BuiltinVar { name: "abs", func: FunctionFn::F1(f64::abs), arity: 1 },
+    BuiltinVar { name: "acos", func: FunctionFn::F1(f64::acos), arity: 1 },
+    BuiltinVar { name: "asin", func: FunctionFn::F1(f64::asin), arity: 1 },
+    BuiltinVar { name: "atan", func: FunctionFn::F1(f64::atan), arity: 1 },
+    BuiltinVar { name: "atan2", func: FunctionFn::F2(f64::atan2), arity: 2 },
+    BuiltinVar { name: "ceil", func: FunctionFn::F1(f64::ceil), arity: 1 },
+    BuiltinVar { name: "cos", func: FunctionFn::F1(f64::cos), arity: 1 },
+    BuiltinVar { name: "cosh", func: FunctionFn::F1(f64::cosh), arity: 1 },
+    BuiltinVar { name: "e", func: FunctionFn::F0(e), arity: 0 },
+    BuiltinVar { name: "exp", func: FunctionFn::F1(f64::exp), arity: 1 },
+    BuiltinVar { name: "fac", func: FunctionFn::F1(fac), arity: 1 },
+    BuiltinVar { name: "floor", func: FunctionFn::F1(f64::floor), arity: 1 },
+    BuiltinVar { name: "ln", func: FunctionFn::F1(f64::ln), arity: 1 },
+    BuiltinVar { name: "log", func: FunctionFn::F1(f64::log10), arity: 1 }, // Default log = log10
+    BuiltinVar { name: "log10", func: FunctionFn::F1(f64::log10), arity: 1 },
+    BuiltinVar { name: "ncr", func: FunctionFn::F2(ncr), arity: 2 },
+    BuiltinVar { name: "npr", func: FunctionFn::F2(npr), arity: 2 },
+    BuiltinVar { name: "pi", func: FunctionFn::F0(pi), arity: 0 },
+    BuiltinVar { name: "pow", func: FunctionFn::F2(pow), arity: 2 },
+    BuiltinVar { name: "sin", func: FunctionFn::F1(f64::sin), arity: 1 },
+    BuiltinVar { name: "sinh", func: FunctionFn::F1(f64::sinh), arity: 1 },
+    BuiltinVar { name: "sqrt", func: FunctionFn::F1(f64::sqrt), arity: 1 },
+    BuiltinVar { name: "tan", func: FunctionFn::F1(f64::tan), arity: 1 },
+    BuiltinVar { name: "tanh", func: FunctionFn::F1(f64::tanh), arity: 1 },
+];
+
+pub fn find_builtin(name: &str) -> Option<&'static BuiltinVar> {
+    BUILTIN_FUNCTIONS.binary_search_by(|v| v.name.cmp(name)).ok().map(|idx| &BUILTIN_FUNCTIONS[idx])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_builtin_math_functions() {
+        assert_eq!(pi(), 3.14159265358979323846);
+        assert_eq!(e(), 2.71828182845904523536);
+        assert_eq!(fac(5.0), 120.0);
+        assert_eq!(ncr(5.0, 2.0), 10.0);
+        assert_eq!(npr(5.0, 2.0), 20.0);
+    }
+
+    #[test]
+    fn test_builtin_lookup() {
+        assert!(find_builtin("sin").is_some());
+        assert_eq!(find_builtin("sin").unwrap().arity, 1);
+        assert!(find_builtin("atan2").is_some());
+        assert_eq!(find_builtin("atan2").unwrap().arity, 2);
+        assert!(find_builtin("nonexistent").is_none());
     }
 }

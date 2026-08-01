@@ -9,7 +9,7 @@
 - [x] Step 1: Clone Reference & Extract `SPEC.md`
 - [x] Step 2: Rust Project Scaffolding
 - [x] Wave 1: Tokenizer, Error Handling, Harness Skeleton (19 tests passing)
-- [ ] Wave 2: Parser, Evaluator, Public API
+- [x] Wave 2: Parser, Evaluator, Public API (29 tests passing)
 - [ ] Wave 3: Test Suite Port & Differential Testing
 - [ ] Wave 4: Benchmarking, Clippy Audit, Documentation
 
@@ -18,11 +18,11 @@
 ## Function & Feature Checklist
 
 ### Public API Functions
-- [ ] `te_interp` equivalent (`interp`)
-- [ ] `te_compile` equivalent (`compile`)
-- [ ] `te_eval` equivalent (`eval`)
-- [ ] `te_free` equivalent (`Drop` trait implementation)
-- [ ] `te_print` equivalent (`print_tree`)
+- [x] `te_interp` equivalent (`interp`)
+- [x] `te_compile` equivalent (`compile`)
+- [x] `te_eval` equivalent (`eval`)
+- [x] `te_free` equivalent (`Drop` trait automatic RAII cleanup)
+- [x] `te_print` equivalent (`print_tree`)
 
 ### Lexer / Tokenizer
 - [x] Number literals (integer, decimal, scientific notation `1e3`, `1.0e-5`, hex `0x10`)
@@ -32,22 +32,22 @@
 - [x] Whitespace handling (`' '`, `\t`, `\n`, `\r`)
 
 ### Parser & Grammar Rules
-- [ ] `<base>`: Constants, Variables, Function calls (Arity 0..7), Parenthesized expressions
-- [ ] `<power>`: Unary prefix `+` and `-`
-- [ ] `<factor>`: Exponentiation `^`
-- [ ] `<term>`: Multiplication `*`, Division `/`, Modulo `%`
-- [ ] `<expr>`: Addition `+`, Subtraction `-`
-- [ ] `<list>`: Comma separator `,`
-- [ ] AST Constant Folding Optimization (`optimize`)
+- [x] `<base>`: Constants, Variables, Function calls (Arity 0..7), Parenthesized expressions
+- [x] `<power>`: Unary prefix `+` and `-`
+- [x] `<factor>`: Exponentiation `^`
+- [x] `<term>`: Multiplication `*`, Division `/`, Modulo `%`
+- [x] `<expr>`: Addition `+`, Subtraction `-`
+- [x] `<list>`: Comma separator `,`
+- [x] AST Constant Folding Optimization (`optimize`)
 
 ### Built-in Functions & Constants
-- [ ] `abs`, `acos`, `asin`, `atan`, `atan2`, `ceil`, `cos`, `cosh`, `e`, `exp`, `fac`, `floor`, `ln`, `log`, `log10`, `ncr`, `npr`, `pi`, `pow`, `sin`, `sinh`, `sqrt`, `tan`, `tanh`
+- [x] `abs`, `acos`, `asin`, `atan`, `atan2`, `ceil`, `cos`, `cosh`, `e`, `exp`, `fac`, `floor`, `ln`, `log`, `log10`, `ncr`, `npr`, `pi`, `pow`, `sin`, `sinh`, `sqrt`, `tan`, `tanh`
 
 ### Variable & Closure Bindings
-- [ ] Variable binding by name
-- [ ] Constant binding
-- [ ] Custom function binding (Arity 0..7)
-- [ ] Custom closure binding (Arity 0..7 with context)
+- [x] Variable binding by name / ref / raw ptr
+- [x] Constant binding
+- [x] Custom function binding (Arity 0..7)
+- [x] Custom closure binding (Arity 0..7 with context)
 
 ### Testing & Verification
 - [ ] 1:1 translation of `smoke.c` (`tests/ported_test_c.rs`)
