@@ -5,7 +5,7 @@ pub mod eval;
 pub mod lexer;
 pub mod parser;
 
-pub use error::ParseError;
+pub use error::{ParseError, ParseErrorKind};
 pub use eval::eval;
 
 /// Parses and evaluates an expression string.

@@ -7,8 +7,8 @@
 ## Status Summary
 - [x] Step 0: Repository Setup & Git Push
 - [x] Step 1: Clone Reference & Extract `SPEC.md`
-- [ ] Step 2: Rust Project Scaffolding
-- [ ] Wave 1: Tokenizer, Error Handling, Harness Skeleton
+- [x] Step 2: Rust Project Scaffolding
+- [x] Wave 1: Tokenizer, Error Handling, Harness Skeleton (19 tests passing)
 - [ ] Wave 2: Parser, Evaluator, Public API
 - [ ] Wave 3: Test Suite Port & Differential Testing
 - [ ] Wave 4: Benchmarking, Clippy Audit, Documentation
@@ -25,11 +25,11 @@
 - [ ] `te_print` equivalent (`print_tree`)
 
 ### Lexer / Tokenizer
-- [ ] Number literals (integer, decimal, scientific notation `1e3`, `1.0e-5`)
-- [ ] Identifier / Name parsing (alphanumeric + `_`)
-- [ ] Infix Operator tokenization (`+`, `-`, `*`, `/`, `^`, `%`)
-- [ ] Delimiter tokenization (`(`, `)`, `,`)
-- [ ] Whitespace handling (`' '`, `\t`, `\n`, `\r`)
+- [x] Number literals (integer, decimal, scientific notation `1e3`, `1.0e-5`, hex `0x10`)
+- [x] Identifier / Name parsing (alphanumeric + `_`)
+- [x] Infix Operator tokenization (`+`, `-`, `*`, `/`, `^`, `%`)
+- [x] Delimiter tokenization (`(`, `)`, `,`)
+- [x] Whitespace handling (`' '`, `\t`, `\n`, `\r`)
 
 ### Parser & Grammar Rules
 - [ ] `<base>`: Constants, Variables, Function calls (Arity 0..7), Parenthesized expressions
@@ -51,6 +51,6 @@
 
 ### Testing & Verification
 - [ ] 1:1 translation of `smoke.c` (`tests/ported_test_c.rs`)
-- [ ] Differential test harness (`tests/differential.rs`)
+- [x] Differential test harness (`tests/differential.rs` with GCC C reference binary compilation)
 - [ ] Criterion benchmark suite (`benches/bench.rs`)
 - [ ] Clippy zero-warning pass

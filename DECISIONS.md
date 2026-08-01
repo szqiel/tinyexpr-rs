@@ -18,7 +18,13 @@
 
 ## 3. Deviations from Literal C 1:1 Translation
 - **Memory Management**: Replaced manual `te_free` allocation/deallocation with automatic Rust `Drop` trait on AST structures.
-- **Error Reporting**: Replaced `int *error` out-parameter pointers with idiomatic `Result<Expr, ParseError>`.
+- **Error Reporting & `Result<Expr, ParseError>` Mapping**:
+  - In C `tinyexpr`, functions like `te_compile` and `te_interp` take an `int *error` out-parameter pointer. If provided, `*error` is populated with `0` on success or a 1-based character offset (e.g., `(s.next - s.start)`) on parse failure.
+  - In Rust (`tinyexpr-rs`), idiomatic functions return `Result<Expr, ParseError>`. The `ParseError` struct captures `pub position: usize` (1-based index) and `pub kind: ParseErrorKind` (`UnexpectedToken`, `UnclosedParen`, `UnknownSymbol`, `InvalidArity`, `EmptyExpression`).
+- **NaN Return Values in `te_interp` Correlation**:
+  - In C, `te_interp` returns `NAN` on any syntax or parse error while setting `*error` to the 1-based character position.
+  - In `tinyexpr-rs`, the `interp(expression, error)` function mirrors this behavior: when parsing returns `Err(parse_err)`, it sets `*error = parse_err.position as i32` (if `error` is `Some`) and returns `f64::NAN`.
+  - Primary Rust APIs return `Result<Expr, ParseError>`, preserving full diagnostic context without relying on `NAN` sentinels.
 - **Function/Closure Pointers**: Replaced untyped C `void *` pointers with typed function pointers and safe Rust closures.
 
 ---
