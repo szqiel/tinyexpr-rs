@@ -34,9 +34,29 @@ The Rust port has the corresponding 11 test functions. During this audit, its so
 - The repository called the reference suite both `smoke.c` and `test.c`; `smoke.c` is now documented as canonical and `test.c` as its identical duplicate.
 - `PROGRESS.md` claimed 45 total tests, while a fresh run found 45 tests (25 unit + 9 differential + 11 ported), so that headline happened to be correct but lacked the breakdown.
 - `PROGRESS.md` marked benchmarks and Clippy unfinished even though the preceding commit claimed they were complete.
-- Earlier documentation called the library “pure, safe” / “100% memory safe” despite its public raw-pointer binding and three unsafe occurrences. The wording now identifies the unsafe escape hatch precisely.
-- The previous benchmark report was dated 2026-08-02 and is historical until refreshed; it must not be treated as a current measurement.
+- Earlier documentation called the library "pure, safe" / "100% memory safe" despite its public raw-pointer binding and three unsafe occurrences. The wording now identifies the unsafe escape hatch precisely.
+- The previous benchmark report was dated 2026-08-02 and is historical; it was replaced by the full-fidelity 2026-08-03 record.
 
 ## Benchmark refresh
 
-The old report was replaced with a fresh 2026-08-03 sanity check in `benchmark/benchmark_report.md`. The C benchmark completed all seven 100-million-iteration workloads. Criterion completed all 14 Rust workloads using `--warm-up-time 0.1 --measurement-time 0.1 --sample-size 10`; the full default run was started but exceeded the two-minute command limit after reaching the compiled-expression workloads. The report records the abbreviated settings and ranges so they are not mistaken for a full statistical run.
+The final benchmark record is [`benchmark/benchmark_report.md`](benchmark/benchmark_report.md). It contains a `gcc -O3` C rebuild and three full-default Criterion invocations: 3 s warm-up, 5 s measurement, and 100 samples for all 15 Rust workloads. The C harness uses one aggregate `clock()` timing per 100 million `te_eval` calls, so its results have no confidence interval; the report labels that methodological difference rather than implying otherwise.
+
+## Commands re-run in this final pass
+
+All commands below completed successfully from the current working tree on
+2026-08-03:
+
+```text
+cargo build --release                                      PASS
+cargo test                                                  PASS (45: 25 unit + 9 differential + 11 ported)
+cargo test --test differential                              PASS (9, including 250 generated cases)
+cargo clippy --all-targets --benches --tests -- -D warnings PASS
+cargo fmt --check                                           PASS
+```
+
+A genuine network clone of `https://github.com/szqiel/tinyexpr-rs.git` was
+also made into a new directory and checked at published commit `87dbc35`
+(`fix: verify C compatibility and document audit`).  In that clone, both
+`cargo test` (45 tests) and `cargo build --release` passed.  This confirms the
+published repository builds cleanly; any uncommitted documentation refresh in
+the working tree must still be committed and pushed before submission.

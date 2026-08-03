@@ -15,9 +15,11 @@ the C reference where no directly comparable measurement has been collected.
 - Criterion configuration: default three-second warm-up, five-second
   measurement, and 100 samples per workload.
 
-The C comparison must be rebuilt with `gcc -O3` before final comparative
-numbers are published. Earlier reports used `gcc -O2`; those numbers are
-historical context only, not a final apples-to-apples claim.
+The final C comparison was rebuilt with `gcc -O3`; its exact command, compiler
+version, workload alignment, and results are recorded in
+[`benchmark/benchmark_report.md`](benchmark/benchmark_report.md). Earlier
+reports used `gcc -O2`; those numbers are historical context only, not the
+final comparison.
 
 ## Checkpoint 1: release profile tuning
 

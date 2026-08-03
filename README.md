@@ -28,6 +28,9 @@ The default C configuration is preserved: exponentiation is left-associative and
 See [SPEC.md](SPEC.md) for the C behavior, [DECISIONS.md](DECISIONS.md) for intentional design choices, and [VERIFICATION.md](VERIFICATION.md) for the reproducible verification record.
 For measured optimization work, current bottlenecks, and benchmark methodology,
 see [PERFORMANCE_ANALYSIS.md](PERFORMANCE_ANALYSIS.md).
+The final fair-comparison results and exact compiler commands are in
+[benchmark/benchmark_report.md](benchmark/benchmark_report.md); a concise
+recording shot list is in [DEMO_SCRIPT.md](DEMO_SCRIPT.md).
 
 ## License
 
