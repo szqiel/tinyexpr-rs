@@ -1,9 +1,9 @@
 //! Differential testing harness comparing Rust port against compiled C reference.
 
+use proptest::prelude::*;
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::OnceLock;
-use proptest::prelude::*;
 
 static C_BUILD: OnceLock<PathBuf> = OnceLock::new();
 
@@ -16,7 +16,11 @@ fn ensure_c_reference_binary() -> &'static PathBuf {
             std::fs::create_dir_all(&target_dir).expect("Failed to create target directory");
         }
 
-        let exe_name = if cfg!(windows) { "c_interp.exe" } else { "c_interp" };
+        let exe_name = if cfg!(windows) {
+            "c_interp.exe"
+        } else {
+            "c_interp"
+        };
         let binary_path = target_dir.join(exe_name);
 
         let runner_c_path = target_dir.join("c_interp_runner.c");
@@ -36,8 +40,7 @@ int main(int argc, char *argv[]) {
     return 0;
 }
 "#;
-        std::fs::write(&runner_c_path, runner_c_code)
-            .expect("Failed to write c_interp_runner.c");
+        std::fs::write(&runner_c_path, runner_c_code).expect("Failed to write c_interp_runner.c");
 
         let tinyexpr_c = manifest_dir.join("reference").join("tinyexpr.c");
         let reference_dir = manifest_dir.join("reference");
@@ -100,7 +103,11 @@ int main(int argc, char *argv[]) {
             }
         }
 
-        assert!(binary_path.exists(), "Compiled C binary not found at {:?}", binary_path);
+        assert!(
+            binary_path.exists(),
+            "Compiled C binary not found at {:?}",
+            binary_path
+        );
         binary_path
     })
 }
@@ -149,9 +156,12 @@ pub fn eval_c_reference(expr: &str) -> (f64, i32) {
         }
     };
 
-    let err: i32 = err_str
-        .parse()
-        .unwrap_or_else(|_| panic!("Failed to parse error code i32 from C output string: '{}'", err_str));
+    let err: i32 = err_str.parse().unwrap_or_else(|_| {
+        panic!(
+            "Failed to parse error code i32 from C output string: '{}'",
+            err_str
+        )
+    });
 
     (val, err)
 }
@@ -269,15 +279,7 @@ fn test_deeply_nested_parens() {
 #[test]
 fn test_hex_literals_and_scientific_notation() {
     let cases = [
-        "0x10",
-        "0x1.8p3",
-        "1e3",
-        "1.0e-5",
-        "0x0",
-        "0xFF",
-        "0x1p4",
-        "2.5e-3",
-        "1.234e+5",
+        "0x10", "0x1.8p3", "1e3", "1.0e-5", "0x0", "0xFF", "0x1p4", "2.5e-3", "1.234e+5",
     ];
     for expr in cases {
         assert_differential(expr);
@@ -342,6 +344,7 @@ fn test_error_path_parity() {
         "1+*2",
         "",
         "foo_bar_xyz",
+        "_a+5",
         "(",
         ")",
         "1++2",
@@ -367,9 +370,9 @@ fn arb_expr() -> impl Strategy<Value = String> {
     ];
 
     leaf.prop_recursive(
-        4,   // 4 levels deep max
-        64,  // Max size 64 nodes
-        10,  // Items generated per level
+        4,  // 4 levels deep max
+        64, // Max size 64 nodes
+        10, // Items generated per level
         |inner| {
             prop_oneof![
                 // Binary operators

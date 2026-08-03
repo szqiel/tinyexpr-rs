@@ -1,30 +1,32 @@
 # tinyexpr-rs
 
-`tinyexpr-rs` is a pure, safe Rust port of [codeplea/tinyexpr](https://github.com/codeplea/tinyexpr), a lightweight C recursive descent parser and evaluation engine for mathematical expressions. Designed for speed, correctness, and zero external runtime dependencies, `tinyexpr-rs` supports standard arithmetic operators, built-in trigonometric and math functions, AST constant folding optimizations, custom variable bindings, and safe multi-argument closures, while maintaining complete behavioral equivalence with the original C implementation.
+`tinyexpr-rs` is a Rust port of [codeplea/tinyexpr](https://github.com/codeplea/tinyexpr), a small recursive-descent parser and evaluator for mathematical expressions. The original C source used as ground truth is vendored, unmodified, in [`reference/`](reference/).
 
-## Documented Build & Test Command
+## Build and test
 
-From a clean clone:
+From a clean clone, this single command builds the crate and runs its unit, ported-reference, and differential tests:
 
 ```bash
-cargo build --release
 cargo test
 ```
 
-## Running Differential Tests & Benchmarks
+The differential suite compiles `reference/tinyexpr.c` with GCC and compares each tested expression against the resulting C executable. It therefore requires a working `gcc` on `PATH` (the Windows test harness also tries `C:\\msys64\\ucrt64\\bin\\gcc.exe`).
 
-To run the differential test suite against the reference C implementation (via `proptest` generative fuzzing and direct C binary execution):
-
-```bash
-cargo test --test differential
-```
-
-To run performance benchmarks using Criterion:
+For the release build, lint, formatting, or Criterion benchmarks:
 
 ```bash
+cargo build --release
+cargo clippy --all-targets --benches --tests -- -D warnings
+cargo fmt --check
 cargo bench
 ```
 
+## Compatibility and safety
+
+The default C configuration is preserved: exponentiation is left-associative and `log` is base-10. The public `TeBinding::RawPtr` escape hatch requires the caller to provide a valid, aligned `f64` pointer for every evaluation; all other public bindings are safe Rust values, references, functions, or `Arc` closures.
+
+See [SPEC.md](SPEC.md) for the C behavior, [DECISIONS.md](DECISIONS.md) for intentional design choices, and [VERIFICATION.md](VERIFICATION.md) for the reproducible verification record.
+
 ## License
 
-This project is licensed under the **Zlib License**, preserving the original license of `codeplea/tinyexpr`. See `reference/LICENSE` for the complete license text.
+This project is licensed under the Zlib License, preserving the original license. See [`reference/LICENSE`](reference/LICENSE).

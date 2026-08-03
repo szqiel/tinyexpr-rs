@@ -68,12 +68,6 @@ impl<'a> VarBinding<'a> {
     }
 }
 
-// SAFETY: `VarBinding` holds a raw pointer `*const f64` for C API compatibility. It performs no non-atomic mutations through `*const f64`. Moving `VarBinding` across threads (`Send`) is safe provided the pointed-to memory address remains valid during evaluation.
-unsafe impl<'a> Send for VarBinding<'a> {}
-
-// SAFETY: `VarBinding` raw pointer access is read-only via `*ptr` and thread-safe to reference across threads (`Sync`).
-unsafe impl<'a> Sync for VarBinding<'a> {}
-
 #[derive(Clone)]
 pub enum Expr<'a> {
     Constant(f64),
@@ -110,7 +104,9 @@ pub fn eval<'a>(expr: &Expr<'a>) -> f64 {
                 (FunctionFn::F4(f), [a0, a1, a2, a3]) => f(*a0, *a1, *a2, *a3),
                 (FunctionFn::F5(f), [a0, a1, a2, a3, a4]) => f(*a0, *a1, *a2, *a3, *a4),
                 (FunctionFn::F6(f), [a0, a1, a2, a3, a4, a5]) => f(*a0, *a1, *a2, *a3, *a4, *a5),
-                (FunctionFn::F7(f), [a0, a1, a2, a3, a4, a5, a6]) => f(*a0, *a1, *a2, *a3, *a4, *a5, *a6),
+                (FunctionFn::F7(f), [a0, a1, a2, a3, a4, a5, a6]) => {
+                    f(*a0, *a1, *a2, *a3, *a4, *a5, *a6)
+                }
                 _ => f64::NAN,
             }
         }
@@ -124,7 +120,9 @@ pub fn eval<'a>(expr: &Expr<'a>) -> f64 {
                 (ClosureFn::C4(c), [a0, a1, a2, a3]) => c(*a0, *a1, *a2, *a3),
                 (ClosureFn::C5(c), [a0, a1, a2, a3, a4]) => c(*a0, *a1, *a2, *a3, *a4),
                 (ClosureFn::C6(c), [a0, a1, a2, a3, a4, a5]) => c(*a0, *a1, *a2, *a3, *a4, *a5),
-                (ClosureFn::C7(c), [a0, a1, a2, a3, a4, a5, a6]) => c(*a0, *a1, *a2, *a3, *a4, *a5, *a6),
+                (ClosureFn::C7(c), [a0, a1, a2, a3, a4, a5, a6]) => {
+                    c(*a0, *a1, *a2, *a3, *a4, *a5, *a6)
+                }
                 _ => f64::NAN,
             }
         }
@@ -232,34 +230,133 @@ pub struct BuiltinVar {
 
 // Builtin functions table in alphabetical order for binary search
 pub static BUILTIN_FUNCTIONS: &[BuiltinVar] = &[
-    BuiltinVar { name: "abs", func: FunctionFn::F1(f64::abs), arity: 1 },
-    BuiltinVar { name: "acos", func: FunctionFn::F1(f64::acos), arity: 1 },
-    BuiltinVar { name: "asin", func: FunctionFn::F1(f64::asin), arity: 1 },
-    BuiltinVar { name: "atan", func: FunctionFn::F1(f64::atan), arity: 1 },
-    BuiltinVar { name: "atan2", func: FunctionFn::F2(f64::atan2), arity: 2 },
-    BuiltinVar { name: "ceil", func: FunctionFn::F1(f64::ceil), arity: 1 },
-    BuiltinVar { name: "cos", func: FunctionFn::F1(f64::cos), arity: 1 },
-    BuiltinVar { name: "cosh", func: FunctionFn::F1(f64::cosh), arity: 1 },
-    BuiltinVar { name: "e", func: FunctionFn::F0(e), arity: 0 },
-    BuiltinVar { name: "exp", func: FunctionFn::F1(f64::exp), arity: 1 },
-    BuiltinVar { name: "fac", func: FunctionFn::F1(fac), arity: 1 },
-    BuiltinVar { name: "floor", func: FunctionFn::F1(f64::floor), arity: 1 },
-    BuiltinVar { name: "ln", func: FunctionFn::F1(f64::ln), arity: 1 },
-    BuiltinVar { name: "log", func: FunctionFn::F1(f64::log10), arity: 1 }, // Default log = log10
-    BuiltinVar { name: "log10", func: FunctionFn::F1(f64::log10), arity: 1 },
-    BuiltinVar { name: "ncr", func: FunctionFn::F2(ncr), arity: 2 },
-    BuiltinVar { name: "npr", func: FunctionFn::F2(npr), arity: 2 },
-    BuiltinVar { name: "pi", func: FunctionFn::F0(pi), arity: 0 },
-    BuiltinVar { name: "pow", func: FunctionFn::F2(pow), arity: 2 },
-    BuiltinVar { name: "sin", func: FunctionFn::F1(f64::sin), arity: 1 },
-    BuiltinVar { name: "sinh", func: FunctionFn::F1(f64::sinh), arity: 1 },
-    BuiltinVar { name: "sqrt", func: FunctionFn::F1(f64::sqrt), arity: 1 },
-    BuiltinVar { name: "tan", func: FunctionFn::F1(f64::tan), arity: 1 },
-    BuiltinVar { name: "tanh", func: FunctionFn::F1(f64::tanh), arity: 1 },
+    BuiltinVar {
+        name: "abs",
+        func: FunctionFn::F1(f64::abs),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "acos",
+        func: FunctionFn::F1(f64::acos),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "asin",
+        func: FunctionFn::F1(f64::asin),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "atan",
+        func: FunctionFn::F1(f64::atan),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "atan2",
+        func: FunctionFn::F2(f64::atan2),
+        arity: 2,
+    },
+    BuiltinVar {
+        name: "ceil",
+        func: FunctionFn::F1(f64::ceil),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "cos",
+        func: FunctionFn::F1(f64::cos),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "cosh",
+        func: FunctionFn::F1(f64::cosh),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "e",
+        func: FunctionFn::F0(e),
+        arity: 0,
+    },
+    BuiltinVar {
+        name: "exp",
+        func: FunctionFn::F1(f64::exp),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "fac",
+        func: FunctionFn::F1(fac),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "floor",
+        func: FunctionFn::F1(f64::floor),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "ln",
+        func: FunctionFn::F1(f64::ln),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "log",
+        func: FunctionFn::F1(f64::log10),
+        arity: 1,
+    }, // Default log = log10
+    BuiltinVar {
+        name: "log10",
+        func: FunctionFn::F1(f64::log10),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "ncr",
+        func: FunctionFn::F2(ncr),
+        arity: 2,
+    },
+    BuiltinVar {
+        name: "npr",
+        func: FunctionFn::F2(npr),
+        arity: 2,
+    },
+    BuiltinVar {
+        name: "pi",
+        func: FunctionFn::F0(pi),
+        arity: 0,
+    },
+    BuiltinVar {
+        name: "pow",
+        func: FunctionFn::F2(pow),
+        arity: 2,
+    },
+    BuiltinVar {
+        name: "sin",
+        func: FunctionFn::F1(f64::sin),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "sinh",
+        func: FunctionFn::F1(f64::sinh),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "sqrt",
+        func: FunctionFn::F1(f64::sqrt),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "tan",
+        func: FunctionFn::F1(f64::tan),
+        arity: 1,
+    },
+    BuiltinVar {
+        name: "tanh",
+        func: FunctionFn::F1(f64::tanh),
+        arity: 1,
+    },
 ];
 
 pub fn find_builtin(name: &str) -> Option<&'static BuiltinVar> {
-    BUILTIN_FUNCTIONS.binary_search_by(|v| v.name.cmp(name)).ok().map(|idx| &BUILTIN_FUNCTIONS[idx])
+    BUILTIN_FUNCTIONS
+        .binary_search_by(|v| v.name.cmp(name))
+        .ok()
+        .map(|idx| &BUILTIN_FUNCTIONS[idx])
 }
 
 #[cfg(test)]

@@ -18,91 +18,332 @@ struct TestEqu {
 #[test]
 fn test_results() {
     let cases = [
-        TestCase { expr: "1", answer: 1.0 },
-        TestCase { expr: "1 ", answer: 1.0 },
-        TestCase { expr: "(1)", answer: 1.0 },
-        TestCase { expr: "pi", answer: 3.14159 },
-        TestCase { expr: "atan(1)*4 - pi", answer: 0.0 },
-        TestCase { expr: "e", answer: 2.71828 },
-        TestCase { expr: "2+1", answer: 2.0 + 1.0 },
-        TestCase { expr: "(((2+(1))))", answer: 2.0 + 1.0 },
-        TestCase { expr: "3+2", answer: 3.0 + 2.0 },
-        TestCase { expr: "3+2+4", answer: 3.0 + 2.0 + 4.0 },
-        TestCase { expr: "(3+2)+4", answer: 3.0 + 2.0 + 4.0 },
-        TestCase { expr: "3+(2+4)", answer: 3.0 + 2.0 + 4.0 },
-        TestCase { expr: "(3+2+4)", answer: 3.0 + 2.0 + 4.0 },
-        TestCase { expr: "3*2*4", answer: 3.0 * 2.0 * 4.0 },
-        TestCase { expr: "(3*2)*4", answer: (3.0 * 2.0) * 4.0 },
-        TestCase { expr: "3*(2*4)", answer: 3.0 * (2.0 * 4.0) },
-        TestCase { expr: "(3*2*4)", answer: 3.0 * 2.0 * 4.0 },
-        TestCase { expr: "3-2-4", answer: 3.0 - 2.0 - 4.0 },
-        TestCase { expr: "(3-2)-4", answer: (3.0 - 2.0) - 4.0 },
-        TestCase { expr: "3-(2-4)", answer: 3.0 - (2.0 - 4.0) },
-        TestCase { expr: "(3-2-4)", answer: 3.0 - 2.0 - 4.0 },
-        TestCase { expr: "3/2/4", answer: 3.0 / 2.0 / 4.0 },
-        TestCase { expr: "(3/2)/4", answer: (3.0 / 2.0) / 4.0 },
-        TestCase { expr: "3/(2/4)", answer: 3.0 / (2.0 / 4.0) },
-        TestCase { expr: "(3/2/4)", answer: 3.0 / 2.0 / 4.0 },
-        TestCase { expr: "(3*2/4)", answer: 3.0 * 2.0 / 4.0 },
-        TestCase { expr: "(3/2*4)", answer: 3.0 / 2.0 * 4.0 },
-        TestCase { expr: "3*(2/4)", answer: 3.0 * (2.0 / 4.0) },
-        TestCase { expr: "asin sin .5", answer: 0.5 },
-        TestCase { expr: "sin asin .5", answer: 0.5 },
-        TestCase { expr: "ln exp .5", answer: 0.5 },
-        TestCase { expr: "exp ln .5", answer: 0.5 },
-        TestCase { expr: "asin sin-.5", answer: -0.5 },
-        TestCase { expr: "asin sin-0.5", answer: -0.5 },
-        TestCase { expr: "asin sin -0.5", answer: -0.5 },
-        TestCase { expr: "asin (sin -0.5)", answer: -0.5 },
-        TestCase { expr: "asin (sin (-0.5))", answer: -0.5 },
-        TestCase { expr: "asin sin (-0.5)", answer: -0.5 },
-        TestCase { expr: "(asin sin (-0.5))", answer: -0.5 },
-        TestCase { expr: "log10 1000", answer: 3.0 },
-        TestCase { expr: "log10 1e3", answer: 3.0 },
-        TestCase { expr: "log10 1000", answer: 3.0 },
-        TestCase { expr: "log10 1e3", answer: 3.0 },
-        TestCase { expr: "log10(1000)", answer: 3.0 },
-        TestCase { expr: "log10(1e3)", answer: 3.0 },
-        TestCase { expr: "log10 1.0e3", answer: 3.0 },
-        TestCase { expr: "10^5*5e-5", answer: 5.0 },
-        TestCase { expr: "log 1000", answer: 3.0 },
-        TestCase { expr: "ln (e^10)", answer: 10.0 },
-        TestCase { expr: "100^.5+1", answer: 11.0 },
-        TestCase { expr: "100 ^.5+1", answer: 11.0 },
-        TestCase { expr: "100^+.5+1", answer: 11.0 },
-        TestCase { expr: "100^--.5+1", answer: 11.0 },
-        TestCase { expr: "100^---+-++---++-+-+-.5+1", answer: 11.0 },
-        TestCase { expr: "100^-.5+1", answer: 1.1 },
-        TestCase { expr: "100^---.5+1", answer: 1.1 },
-        TestCase { expr: "100^+---.5+1", answer: 1.1 },
-        TestCase { expr: "1e2^+---.5e0+1e0", answer: 1.1 },
-        TestCase { expr: "--(1e2^(+(-(-(-.5e0))))+1e0)", answer: 1.1 },
-        TestCase { expr: "sqrt 100 + 7", answer: 17.0 },
-        TestCase { expr: "sqrt 100 * 7", answer: 70.0 },
-        TestCase { expr: "sqrt (100 * 100)", answer: 100.0 },
-        TestCase { expr: "1,2", answer: 2.0 },
-        TestCase { expr: "1,2+1", answer: 3.0 },
-        TestCase { expr: "1+1,2+2,2+1", answer: 3.0 },
-        TestCase { expr: "1,2,3", answer: 3.0 },
-        TestCase { expr: "(1,2),3", answer: 3.0 },
-        TestCase { expr: "1,(2,3)", answer: 3.0 },
-        TestCase { expr: "-(1,(2,3))", answer: -3.0 },
-        TestCase { expr: "2^2", answer: 4.0 },
-        TestCase { expr: "pow(2,2)", answer: 4.0 },
-        TestCase { expr: "atan2(1,1)", answer: 0.7854 },
-        TestCase { expr: "atan2(1,2)", answer: 0.4636 },
-        TestCase { expr: "atan2(2,1)", answer: 1.1071 },
-        TestCase { expr: "atan2(3,4)", answer: 0.6435 },
-        TestCase { expr: "atan2(3+3,4*2)", answer: 0.6435 },
-        TestCase { expr: "atan2(3+3,(4*2))", answer: 0.6435 },
-        TestCase { expr: "atan2((3+3),4*2)", answer: 0.6435 },
-        TestCase { expr: "atan2((3+3),(4*2))", answer: 0.6435 },
+        TestCase {
+            expr: "1",
+            answer: 1.0,
+        },
+        TestCase {
+            expr: "1 ",
+            answer: 1.0,
+        },
+        TestCase {
+            expr: "(1)",
+            answer: 1.0,
+        },
+        TestCase {
+            expr: "pi",
+            answer: 3.14159,
+        },
+        TestCase {
+            expr: "atan(1)*4 - pi",
+            answer: 0.0,
+        },
+        TestCase {
+            expr: "e",
+            answer: 2.71828,
+        },
+        TestCase {
+            expr: "2+1",
+            answer: 2.0 + 1.0,
+        },
+        TestCase {
+            expr: "(((2+(1))))",
+            answer: 2.0 + 1.0,
+        },
+        TestCase {
+            expr: "3+2",
+            answer: 3.0 + 2.0,
+        },
+        TestCase {
+            expr: "3+2+4",
+            answer: 3.0 + 2.0 + 4.0,
+        },
+        TestCase {
+            expr: "(3+2)+4",
+            answer: 3.0 + 2.0 + 4.0,
+        },
+        TestCase {
+            expr: "3+(2+4)",
+            answer: 3.0 + 2.0 + 4.0,
+        },
+        TestCase {
+            expr: "(3+2+4)",
+            answer: 3.0 + 2.0 + 4.0,
+        },
+        TestCase {
+            expr: "3*2*4",
+            answer: 3.0 * 2.0 * 4.0,
+        },
+        TestCase {
+            expr: "(3*2)*4",
+            answer: (3.0 * 2.0) * 4.0,
+        },
+        TestCase {
+            expr: "3*(2*4)",
+            answer: 3.0 * (2.0 * 4.0),
+        },
+        TestCase {
+            expr: "(3*2*4)",
+            answer: 3.0 * 2.0 * 4.0,
+        },
+        TestCase {
+            expr: "3-2-4",
+            answer: 3.0 - 2.0 - 4.0,
+        },
+        TestCase {
+            expr: "(3-2)-4",
+            answer: (3.0 - 2.0) - 4.0,
+        },
+        TestCase {
+            expr: "3-(2-4)",
+            answer: 3.0 - (2.0 - 4.0),
+        },
+        TestCase {
+            expr: "(3-2-4)",
+            answer: 3.0 - 2.0 - 4.0,
+        },
+        TestCase {
+            expr: "3/2/4",
+            answer: 3.0 / 2.0 / 4.0,
+        },
+        TestCase {
+            expr: "(3/2)/4",
+            answer: (3.0 / 2.0) / 4.0,
+        },
+        TestCase {
+            expr: "3/(2/4)",
+            answer: 3.0 / (2.0 / 4.0),
+        },
+        TestCase {
+            expr: "(3/2/4)",
+            answer: 3.0 / 2.0 / 4.0,
+        },
+        TestCase {
+            expr: "(3*2/4)",
+            answer: 3.0 * 2.0 / 4.0,
+        },
+        TestCase {
+            expr: "(3/2*4)",
+            answer: 3.0 / 2.0 * 4.0,
+        },
+        TestCase {
+            expr: "3*(2/4)",
+            answer: 3.0 * (2.0 / 4.0),
+        },
+        TestCase {
+            expr: "asin sin .5",
+            answer: 0.5,
+        },
+        TestCase {
+            expr: "sin asin .5",
+            answer: 0.5,
+        },
+        TestCase {
+            expr: "ln exp .5",
+            answer: 0.5,
+        },
+        TestCase {
+            expr: "exp ln .5",
+            answer: 0.5,
+        },
+        TestCase {
+            expr: "asin sin-.5",
+            answer: -0.5,
+        },
+        TestCase {
+            expr: "asin sin-0.5",
+            answer: -0.5,
+        },
+        TestCase {
+            expr: "asin sin -0.5",
+            answer: -0.5,
+        },
+        TestCase {
+            expr: "asin (sin -0.5)",
+            answer: -0.5,
+        },
+        TestCase {
+            expr: "asin (sin (-0.5))",
+            answer: -0.5,
+        },
+        TestCase {
+            expr: "asin sin (-0.5)",
+            answer: -0.5,
+        },
+        TestCase {
+            expr: "(asin sin (-0.5))",
+            answer: -0.5,
+        },
+        TestCase {
+            expr: "log10 1000",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "log10 1e3",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "log10 1000",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "log10 1e3",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "log10(1000)",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "log10(1e3)",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "log10 1.0e3",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "10^5*5e-5",
+            answer: 5.0,
+        },
+        TestCase {
+            expr: "log 1000",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "ln (e^10)",
+            answer: 10.0,
+        },
+        TestCase {
+            expr: "100^.5+1",
+            answer: 11.0,
+        },
+        TestCase {
+            expr: "100 ^.5+1",
+            answer: 11.0,
+        },
+        TestCase {
+            expr: "100^+.5+1",
+            answer: 11.0,
+        },
+        TestCase {
+            expr: "100^--.5+1",
+            answer: 11.0,
+        },
+        TestCase {
+            expr: "100^---+-++---++-+-+-.5+1",
+            answer: 11.0,
+        },
+        TestCase {
+            expr: "100^-.5+1",
+            answer: 1.1,
+        },
+        TestCase {
+            expr: "100^---.5+1",
+            answer: 1.1,
+        },
+        TestCase {
+            expr: "100^+---.5+1",
+            answer: 1.1,
+        },
+        TestCase {
+            expr: "1e2^+---.5e0+1e0",
+            answer: 1.1,
+        },
+        TestCase {
+            expr: "--(1e2^(+(-(-(-.5e0))))+1e0)",
+            answer: 1.1,
+        },
+        TestCase {
+            expr: "sqrt 100 + 7",
+            answer: 17.0,
+        },
+        TestCase {
+            expr: "sqrt 100 * 7",
+            answer: 70.0,
+        },
+        TestCase {
+            expr: "sqrt (100 * 100)",
+            answer: 100.0,
+        },
+        TestCase {
+            expr: "1,2",
+            answer: 2.0,
+        },
+        TestCase {
+            expr: "1,2+1",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "1+1,2+2,2+1",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "1,2,3",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "(1,2),3",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "1,(2,3)",
+            answer: 3.0,
+        },
+        TestCase {
+            expr: "-(1,(2,3))",
+            answer: -3.0,
+        },
+        TestCase {
+            expr: "2^2",
+            answer: 4.0,
+        },
+        TestCase {
+            expr: "pow(2,2)",
+            answer: 4.0,
+        },
+        TestCase {
+            expr: "atan2(1,1)",
+            answer: 0.7854,
+        },
+        TestCase {
+            expr: "atan2(1,2)",
+            answer: 0.4636,
+        },
+        TestCase {
+            expr: "atan2(2,1)",
+            answer: 1.1071,
+        },
+        TestCase {
+            expr: "atan2(3,4)",
+            answer: 0.6435,
+        },
+        TestCase {
+            expr: "atan2(3+3,4*2)",
+            answer: 0.6435,
+        },
+        TestCase {
+            expr: "atan2(3+3,(4*2))",
+            answer: 0.6435,
+        },
+        TestCase {
+            expr: "atan2((3+3),4*2)",
+            answer: 0.6435,
+        },
+        TestCase {
+            expr: "atan2((3+3),(4*2))",
+            answer: 0.6435,
+        },
     ];
 
     for tc in cases {
         let mut err = -1;
         let ev = interp(tc.expr, Some(&mut err));
-        assert_eq!(err, 0, "FAILED parse/eval error for expression: {}", tc.expr);
+        assert_eq!(
+            err, 0,
+            "FAILED parse/eval error for expression: {}",
+            tc.expr
+        );
         assert!(
             (ev - tc.answer).abs() < 1e-3,
             "FAILED value equality for {}: expected {}, got {}",
@@ -121,26 +362,72 @@ fn test_syntax() {
     }
 
     let errors = [
-        SyntaxErrorCase { expr: "", expected_pos: 1 },
-        SyntaxErrorCase { expr: "1+", expected_pos: 2 },
-        SyntaxErrorCase { expr: "1)", expected_pos: 2 },
-        SyntaxErrorCase { expr: "(1", expected_pos: 2 },
-        SyntaxErrorCase { expr: "1**1", expected_pos: 3 },
-        SyntaxErrorCase { expr: "1*2(+4", expected_pos: 4 },
-        SyntaxErrorCase { expr: "1*2(1+4", expected_pos: 4 },
-        SyntaxErrorCase { expr: "a+5", expected_pos: 1 },
-        SyntaxErrorCase { expr: "!+5", expected_pos: 1 },
-        SyntaxErrorCase { expr: "_a+5", expected_pos: 2 }, // PORT NOTE: C tinyexpr fails at pos 1 because '_' is not an ident start char. Rust lexer treats '_a' as an identifier, failing at pos 2 upon lookup.
-        SyntaxErrorCase { expr: "#a+5", expected_pos: 1 },
-        SyntaxErrorCase { expr: "1^^5", expected_pos: 3 },
-        SyntaxErrorCase { expr: "1**5", expected_pos: 3 },
-        SyntaxErrorCase { expr: "sin(cos5", expected_pos: 8 },
+        SyntaxErrorCase {
+            expr: "",
+            expected_pos: 1,
+        },
+        SyntaxErrorCase {
+            expr: "1+",
+            expected_pos: 2,
+        },
+        SyntaxErrorCase {
+            expr: "1)",
+            expected_pos: 2,
+        },
+        SyntaxErrorCase {
+            expr: "(1",
+            expected_pos: 2,
+        },
+        SyntaxErrorCase {
+            expr: "1**1",
+            expected_pos: 3,
+        },
+        SyntaxErrorCase {
+            expr: "1*2(+4",
+            expected_pos: 4,
+        },
+        SyntaxErrorCase {
+            expr: "1*2(1+4",
+            expected_pos: 4,
+        },
+        SyntaxErrorCase {
+            expr: "a+5",
+            expected_pos: 1,
+        },
+        SyntaxErrorCase {
+            expr: "!+5",
+            expected_pos: 1,
+        },
+        SyntaxErrorCase {
+            expr: "_a+5",
+            expected_pos: 1,
+        },
+        SyntaxErrorCase {
+            expr: "#a+5",
+            expected_pos: 1,
+        },
+        SyntaxErrorCase {
+            expr: "1^^5",
+            expected_pos: 3,
+        },
+        SyntaxErrorCase {
+            expr: "1**5",
+            expected_pos: 3,
+        },
+        SyntaxErrorCase {
+            expr: "sin(cos5",
+            expected_pos: 8,
+        },
     ];
 
     for tc in errors {
         let mut err = 0;
         let r = interp(tc.expr, Some(&mut err));
-        assert_eq!(err, tc.expected_pos, "FAILED position mismatch for {}", tc.expr);
+        assert_eq!(
+            err, tc.expected_pos,
+            "FAILED position mismatch for {}",
+            tc.expr
+        );
         assert!(r.is_nan(), "FAILED expected NaN for {}", tc.expr);
 
         let res = compile(tc.expr, &[]);
@@ -149,14 +436,17 @@ fn test_syntax() {
             Ok(_) => panic!("FAILED expected compile error for {}", tc.expr),
         };
         assert_eq!(
-            err_obj.position as i32,
-            tc.expected_pos,
+            err_obj.position as i32, tc.expected_pos,
             "FAILED compile error position for {}",
             tc.expr
         );
 
         let k = interp(tc.expr, None);
-        assert!(k.is_nan(), "FAILED expected NaN without err for {}", tc.expr);
+        assert!(
+            k.is_nan(),
+            "FAILED expected NaN without err for {}",
+            tc.expr
+        );
     }
 }
 
@@ -370,41 +660,137 @@ fn test_dynamic() {
     let f: f64 = 5.0;
 
     let lookup = [
-        TeVariable { name: "x", binding: TeBinding::Ref(&x) },
-        TeVariable { name: "f", binding: TeBinding::Ref(&f) },
-        TeVariable { name: "sum0", binding: TeBinding::Func0(sum0) },
-        TeVariable { name: "sum1", binding: TeBinding::Func1(sum1) },
-        TeVariable { name: "sum2", binding: TeBinding::Func2(sum2) },
-        TeVariable { name: "sum3", binding: TeBinding::Func3(sum3) },
-        TeVariable { name: "sum4", binding: TeBinding::Func4(sum4) },
-        TeVariable { name: "sum5", binding: TeBinding::Func5(sum5) },
-        TeVariable { name: "sum6", binding: TeBinding::Func6(sum6) },
-        TeVariable { name: "sum7", binding: TeBinding::Func7(sum7) },
+        TeVariable {
+            name: "x",
+            binding: TeBinding::Ref(&x),
+        },
+        TeVariable {
+            name: "f",
+            binding: TeBinding::Ref(&f),
+        },
+        TeVariable {
+            name: "sum0",
+            binding: TeBinding::Func0(sum0),
+        },
+        TeVariable {
+            name: "sum1",
+            binding: TeBinding::Func1(sum1),
+        },
+        TeVariable {
+            name: "sum2",
+            binding: TeBinding::Func2(sum2),
+        },
+        TeVariable {
+            name: "sum3",
+            binding: TeBinding::Func3(sum3),
+        },
+        TeVariable {
+            name: "sum4",
+            binding: TeBinding::Func4(sum4),
+        },
+        TeVariable {
+            name: "sum5",
+            binding: TeBinding::Func5(sum5),
+        },
+        TeVariable {
+            name: "sum6",
+            binding: TeBinding::Func6(sum6),
+        },
+        TeVariable {
+            name: "sum7",
+            binding: TeBinding::Func7(sum7),
+        },
     ];
 
     let cases = [
-        TestCase { expr: "x", answer: 2.0 },
-        TestCase { expr: "f+x", answer: 7.0 },
-        TestCase { expr: "x+x", answer: 4.0 },
-        TestCase { expr: "x+f", answer: 7.0 },
-        TestCase { expr: "f+f", answer: 10.0 },
-        TestCase { expr: "f+sum0", answer: 11.0 },
-        TestCase { expr: "sum0+sum0", answer: 12.0 },
-        TestCase { expr: "sum0()+sum0", answer: 12.0 },
-        TestCase { expr: "sum0+sum0()", answer: 12.0 },
-        TestCase { expr: "sum0()+(0)+sum0()", answer: 12.0 },
-        TestCase { expr: "sum1 sum0", answer: 12.0 },
-        TestCase { expr: "sum1(sum0)", answer: 12.0 },
-        TestCase { expr: "sum1 f", answer: 10.0 },
-        TestCase { expr: "sum1 x", answer: 4.0 },
-        TestCase { expr: "sum2 (sum0, x)", answer: 8.0 },
-        TestCase { expr: "sum3 (sum0, x, 2)", answer: 10.0 },
-        TestCase { expr: "sum2(2,3)", answer: 5.0 },
-        TestCase { expr: "sum3(2,3,4)", answer: 9.0 },
-        TestCase { expr: "sum4(2,3,4,5)", answer: 14.0 },
-        TestCase { expr: "sum5(2,3,4,5,6)", answer: 20.0 },
-        TestCase { expr: "sum6(2,3,4,5,6,7)", answer: 27.0 },
-        TestCase { expr: "sum7(2,3,4,5,6,7,8)", answer: 35.0 },
+        TestCase {
+            expr: "x",
+            answer: 2.0,
+        },
+        TestCase {
+            expr: "f+x",
+            answer: 7.0,
+        },
+        TestCase {
+            expr: "x+x",
+            answer: 4.0,
+        },
+        TestCase {
+            expr: "x+f",
+            answer: 7.0,
+        },
+        TestCase {
+            expr: "f+f",
+            answer: 10.0,
+        },
+        TestCase {
+            expr: "f+sum0",
+            answer: 11.0,
+        },
+        TestCase {
+            expr: "sum0+sum0",
+            answer: 12.0,
+        },
+        TestCase {
+            expr: "sum0()+sum0",
+            answer: 12.0,
+        },
+        TestCase {
+            expr: "sum0+sum0()",
+            answer: 12.0,
+        },
+        TestCase {
+            expr: "sum0()+(0)+sum0()",
+            answer: 12.0,
+        },
+        TestCase {
+            expr: "sum1 sum0",
+            answer: 12.0,
+        },
+        TestCase {
+            expr: "sum1(sum0)",
+            answer: 12.0,
+        },
+        TestCase {
+            expr: "sum1 f",
+            answer: 10.0,
+        },
+        TestCase {
+            expr: "sum1 x",
+            answer: 4.0,
+        },
+        TestCase {
+            expr: "sum2 (sum0, x)",
+            answer: 8.0,
+        },
+        TestCase {
+            expr: "sum3 (sum0, x, 2)",
+            answer: 10.0,
+        },
+        TestCase {
+            expr: "sum2(2,3)",
+            answer: 5.0,
+        },
+        TestCase {
+            expr: "sum3(2,3,4)",
+            answer: 9.0,
+        },
+        TestCase {
+            expr: "sum4(2,3,4,5)",
+            answer: 14.0,
+        },
+        TestCase {
+            expr: "sum5(2,3,4,5,6)",
+            answer: 20.0,
+        },
+        TestCase {
+            expr: "sum6(2,3,4,5,6,7)",
+            answer: 27.0,
+        },
+        TestCase {
+            expr: "sum7(2,3,4,5,6,7,8)",
+            answer: 35.0,
+        },
     ];
 
     for tc in cases {
@@ -437,16 +823,37 @@ fn test_closure() {
     let cell = Arc::new(move |a: f64| c_arr[a as usize]);
 
     let lookup = [
-        TeVariable { name: "c0", binding: TeBinding::Closure0(clo0) },
-        TeVariable { name: "c1", binding: TeBinding::Closure1(clo1) },
-        TeVariable { name: "c2", binding: TeBinding::Closure2(clo2) },
-        TeVariable { name: "cell", binding: TeBinding::Closure1(cell) },
+        TeVariable {
+            name: "c0",
+            binding: TeBinding::Closure0(clo0),
+        },
+        TeVariable {
+            name: "c1",
+            binding: TeBinding::Closure1(clo1),
+        },
+        TeVariable {
+            name: "c2",
+            binding: TeBinding::Closure2(clo2),
+        },
+        TeVariable {
+            name: "cell",
+            binding: TeBinding::Closure1(cell),
+        },
     ];
 
     let cases = [
-        TestCase { expr: "c0", answer: 6.0 },
-        TestCase { expr: "c1 4", answer: 8.0 },
-        TestCase { expr: "c2 (10, 20)", answer: 30.0 },
+        TestCase {
+            expr: "c0",
+            answer: 6.0,
+        },
+        TestCase {
+            expr: "c1 4",
+            answer: 8.0,
+        },
+        TestCase {
+            expr: "c2 (10, 20)",
+            answer: 30.0,
+        },
     ];
 
     for tc in cases {
@@ -462,10 +869,22 @@ fn test_closure() {
     }
 
     let cases2 = [
-        TestCase { expr: "cell 0", answer: 5.0 },
-        TestCase { expr: "cell 1", answer: 6.0 },
-        TestCase { expr: "cell 0 + cell 1", answer: 11.0 },
-        TestCase { expr: "cell 1 * cell 3 + cell 4", answer: 57.0 },
+        TestCase {
+            expr: "cell 0",
+            answer: 5.0,
+        },
+        TestCase {
+            expr: "cell 1",
+            answer: 6.0,
+        },
+        TestCase {
+            expr: "cell 0 + cell 1",
+            answer: 11.0,
+        },
+        TestCase {
+            expr: "cell 1 * cell 3 + cell 4",
+            answer: 57.0,
+        },
     ];
 
     for tc in cases2 {
@@ -478,10 +897,22 @@ fn test_closure() {
 #[test]
 fn test_optimize() {
     let cases = [
-        TestCase { expr: "5+5", answer: 10.0 },
-        TestCase { expr: "pow(2,2)", answer: 4.0 },
-        TestCase { expr: "sqrt 100", answer: 10.0 },
-        TestCase { expr: "pi * 2", answer: 6.2832 },
+        TestCase {
+            expr: "5+5",
+            answer: 10.0,
+        },
+        TestCase {
+            expr: "pow(2,2)",
+            answer: 4.0,
+        },
+        TestCase {
+            expr: "sqrt 100",
+            answer: 10.0,
+        },
+        TestCase {
+            expr: "pi * 2",
+            answer: 6.2832,
+        },
     ];
 
     for tc in cases {
@@ -495,7 +926,10 @@ fn test_optimize() {
                 val
             );
         } else {
-            panic!("Expected AST root to be optimized to Expr::Constant for {}", tc.expr);
+            panic!(
+                "Expected AST root to be optimized to Expr::Constant for {}",
+                tc.expr
+            );
         }
         let ev = eval(&ex);
         assert!((ev - tc.answer).abs() < 1e-4);
@@ -505,27 +939,75 @@ fn test_optimize() {
 #[test]
 fn test_pow() {
     let cases = [
-        TestEqu { expr1: "2^3^4", expr2: "(2^3)^4" },
-        TestEqu { expr1: "-2^2", expr2: "(-2)^2" },
-        TestEqu { expr1: "(-2)^2", expr2: "4" },
-        TestEqu { expr1: "--2^2", expr2: "2^2" },
-        TestEqu { expr1: "---2^2", expr2: "(-2)^2" },
-        TestEqu { expr1: "-2^2", expr2: "4" },
-        TestEqu { expr1: "2^1.1^1.2^1.3", expr2: "((2^1.1)^1.2)^1.3" },
-        TestEqu { expr1: "-a^b", expr2: "(-a)^b" },
-        TestEqu { expr1: "-a^-b", expr2: "(-a)^(-b)" },
-        TestEqu { expr1: "1^0", expr2: "1" },
-        TestEqu { expr1: "(1)^0", expr2: "1" },
-        TestEqu { expr1: "(-1)^0", expr2: "1" },
-        TestEqu { expr1: "(-5)^0", expr2: "1" },
-        TestEqu { expr1: "-2^-3^-4", expr2: "((-2)^(-3))^(-4)" },
+        TestEqu {
+            expr1: "2^3^4",
+            expr2: "(2^3)^4",
+        },
+        TestEqu {
+            expr1: "-2^2",
+            expr2: "(-2)^2",
+        },
+        TestEqu {
+            expr1: "(-2)^2",
+            expr2: "4",
+        },
+        TestEqu {
+            expr1: "--2^2",
+            expr2: "2^2",
+        },
+        TestEqu {
+            expr1: "---2^2",
+            expr2: "(-2)^2",
+        },
+        TestEqu {
+            expr1: "-2^2",
+            expr2: "4",
+        },
+        TestEqu {
+            expr1: "2^1.1^1.2^1.3",
+            expr2: "((2^1.1)^1.2)^1.3",
+        },
+        TestEqu {
+            expr1: "-a^b",
+            expr2: "(-a)^b",
+        },
+        TestEqu {
+            expr1: "-a^-b",
+            expr2: "(-a)^(-b)",
+        },
+        TestEqu {
+            expr1: "1^0",
+            expr2: "1",
+        },
+        TestEqu {
+            expr1: "(1)^0",
+            expr2: "1",
+        },
+        TestEqu {
+            expr1: "(-1)^0",
+            expr2: "1",
+        },
+        TestEqu {
+            expr1: "(-5)^0",
+            expr2: "1",
+        },
+        TestEqu {
+            expr1: "-2^-3^-4",
+            expr2: "((-2)^(-3))^(-4)",
+        },
     ];
 
     let a: f64 = 2.0;
     let b: f64 = 3.0;
     let lookup = [
-        TeVariable { name: "a", binding: TeBinding::Ref(&a) },
-        TeVariable { name: "b", binding: TeBinding::Ref(&b) },
+        TeVariable {
+            name: "a",
+            binding: TeBinding::Ref(&a),
+        },
+        TeVariable {
+            name: "b",
+            binding: TeBinding::Ref(&b),
+        },
     ];
 
     for tc in cases {
@@ -549,28 +1031,86 @@ fn test_pow() {
 #[test]
 fn test_combinatorics() {
     let cases = [
-        TestCase { expr: "fac(0)", answer: 1.0 },
-        TestCase { expr: "fac(0.2)", answer: 1.0 },
-        TestCase { expr: "fac(1)", answer: 1.0 },
-        TestCase { expr: "fac(2)", answer: 2.0 },
-        TestCase { expr: "fac(3)", answer: 6.0 },
-        TestCase { expr: "fac(4.8)", answer: 24.0 },
-        TestCase { expr: "fac(10)", answer: 3628800.0 },
-
-        TestCase { expr: "ncr(0,0)", answer: 1.0 },
-        TestCase { expr: "ncr(10,1)", answer: 10.0 },
-        TestCase { expr: "ncr(10,0)", answer: 1.0 },
-        TestCase { expr: "ncr(10,10)", answer: 1.0 },
-        TestCase { expr: "ncr(16,7)", answer: 11440.0 },
-        TestCase { expr: "ncr(16,9)", answer: 11440.0 },
-        TestCase { expr: "ncr(100,95)", answer: 75287520.0 },
-
-        TestCase { expr: "npr(0,0)", answer: 1.0 },
-        TestCase { expr: "npr(10,1)", answer: 10.0 },
-        TestCase { expr: "npr(10,0)", answer: 1.0 },
-        TestCase { expr: "npr(10,10)", answer: 3628800.0 },
-        TestCase { expr: "npr(20,5)", answer: 1860480.0 },
-        TestCase { expr: "npr(100,4)", answer: 94109400.0 },
+        TestCase {
+            expr: "fac(0)",
+            answer: 1.0,
+        },
+        TestCase {
+            expr: "fac(0.2)",
+            answer: 1.0,
+        },
+        TestCase {
+            expr: "fac(1)",
+            answer: 1.0,
+        },
+        TestCase {
+            expr: "fac(2)",
+            answer: 2.0,
+        },
+        TestCase {
+            expr: "fac(3)",
+            answer: 6.0,
+        },
+        TestCase {
+            expr: "fac(4.8)",
+            answer: 24.0,
+        },
+        TestCase {
+            expr: "fac(10)",
+            answer: 3628800.0,
+        },
+        TestCase {
+            expr: "ncr(0,0)",
+            answer: 1.0,
+        },
+        TestCase {
+            expr: "ncr(10,1)",
+            answer: 10.0,
+        },
+        TestCase {
+            expr: "ncr(10,0)",
+            answer: 1.0,
+        },
+        TestCase {
+            expr: "ncr(10,10)",
+            answer: 1.0,
+        },
+        TestCase {
+            expr: "ncr(16,7)",
+            answer: 11440.0,
+        },
+        TestCase {
+            expr: "ncr(16,9)",
+            answer: 11440.0,
+        },
+        TestCase {
+            expr: "ncr(100,95)",
+            answer: 75287520.0,
+        },
+        TestCase {
+            expr: "npr(0,0)",
+            answer: 1.0,
+        },
+        TestCase {
+            expr: "npr(10,1)",
+            answer: 10.0,
+        },
+        TestCase {
+            expr: "npr(10,0)",
+            answer: 1.0,
+        },
+        TestCase {
+            expr: "npr(10,10)",
+            answer: 3628800.0,
+        },
+        TestCase {
+            expr: "npr(20,5)",
+            answer: 1860480.0,
+        },
+        TestCase {
+            expr: "npr(100,4)",
+            answer: 94109400.0,
+        },
     ];
 
     for tc in cases {

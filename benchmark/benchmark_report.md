@@ -1,41 +1,36 @@
-# Benchmark & Performance Analysis Report — tinyexpr-rs vs. codeplea/tinyexpr
+# Benchmark Sanity Check — 2026-08-03
 
-**Date**: August 2, 2026  
-**Environment**: Windows x86_64, GCC 14.2.0 (MinGW-w64 UCRT), Rust 1.97.1 (stable-x86_64-pc-windows-gnu toolchain)  
-**CPU**: Host System Processor  
-**Methodology**:
-- **C Benchmark**: Built from `reference/benchmark.c` and `reference/tinyexpr.c` compiled with `gcc -O2`. Timed using native C high-resolution clock (`100,000,000` iterations per workload).
-- **Rust Benchmark**: Built using `criterion v0.5.1` in `benches/bench.rs` with `cargo bench` (`--profile bench` / release optimizations).
+These are fresh local measurements, not portability guarantees. They were collected on the Windows x86_64 host available to this repository, using GCC 14.2.0 and the Rust stable GNU toolchain.
 
----
+- C: `reference/benchmark.c` plus `reference/tinyexpr.c`, compiled with `gcc -O2`; each workload uses its built-in 100,000,000 iterations.
+- Rust: `cargo bench --bench bench -- --warm-up-time 0.1 --measurement-time 0.1 --sample-size 10`. The abbreviated Criterion configuration is a sanity check chosen to fit the execution limit; use the normal `cargo bench` command for stable comparison work.
+- Criterion used its Plotters fallback because Gnuplot was unavailable. Short samples showed outliers, so ranges—not a single pseudo-precise number—are reported.
 
-## 1. Summary Comparison Table
+## C reference
 
-| Workload / Expression | C Native Pointer (ns/eval) | C `te_eval` (ns/eval) | Rust `eval` Pre-Compiled (ns/eval) | Rust `interp` From Scratch (ns/eval) |
-|---|---|---|---|---|
-| `a + 5` | ~2.87 ns | ~6.46 ns | **43.58 ns** | **294.99 ns** |
-| `5 + a + 5` | ~2.89 ns | ~11.89 ns | **80.42 ns** | **294.99 ns** (Folded to 10) |
-| `abs(a + 5)` | ~3.10 ns | ~11.50 ns | **74.93 ns** | **294.99 ns** |
-| `sqrt(a^1.5 + a^2.5)` | ~34.97 ns | ~94.45 ns | **191.91 ns** | **1.044 µs** |
-| `a + (5 * 2)` | ~2.94 ns | ~8.37 ns | **39.07 ns** | **294.99 ns** (Folded to 10) |
-| `(a + 5) * 2` | ~3.64 ns | ~17.17 ns | **78.89 ns** | **294.99 ns** |
-| `1/(a+1) + 2/(a+2) + 3/(a+3)` | ~3.34 ns | ~66.31 ns | **330.48 ns** | **2.046 µs** |
+| Expression | Native arithmetic | `te_interp` |
+| --- | ---: | ---: |
+| `a+5` | 5.02 ns/eval | 11.53 ns/eval |
+| `5+a+5` | 5.07 ns/eval | 20.77 ns/eval |
+| `abs(a+5)` | 5.01 ns/eval | 18.64 ns/eval |
+| `sqrt(a^1.5+a^2.5)` | 56.42 ns/eval | 102.00 ns/eval |
+| `a+(5*2)` | 5.00 ns/eval | 11.94 ns/eval |
+| `(a+5)*2` | 5.07 ns/eval | 21.53 ns/eval |
+| `1/(a+1)+2/(a+2)+3/(a+3)` | 5.57 ns/eval | 73.70 ns/eval |
 
----
+## Rust Criterion ranges
 
-## 2. Technical Performance Analysis
+| Workload | Fresh range |
+| --- | ---: |
+| `interp("5+10")` | 533–551 ns/eval |
+| `interp("sqrt(3^2 + 4^2)")` | 1.64–1.82 µs/eval |
+| `interp` rational expression | 3.39–3.58 µs/eval |
+| compiled `eval("a+5")` | 74–78 ns/eval |
+| compiled `eval("5+a+5")` | 154–170 ns/eval |
+| compiled `eval("abs(a+5)")` | 132–146 ns/eval |
+| compiled `eval("sqrt(a^1.5+a^2.5)")` | 345–437 ns/eval |
+| compiled `eval` rational expression | 630–735 ns/eval |
 
-### A. Pre-Compiled AST Evaluation (`eval`)
-- **C Implementation**: In C `tinyexpr`, `te_expr` AST nodes are flat C structs containing raw function pointers and union parameter arrays. Evaluation uses a direct recursive C switch statement (`te_eval`) with raw pointer jumps.
-- **Rust Implementation**: In `tinyexpr-rs`, `Expr` is a strongly typed Rust `enum` evaluated via pattern matching (`match expr`). Rust enum pattern matching adds tag inspection overhead per AST node compared to raw C pointer jumps, resulting in ~43ns to ~330ns per evaluation.
-- **Constant Folding**: `tinyexpr-rs` automatically performs AST constant folding during `compile()`. Expressions like `5 + 10` or `a + (5 * 2)` fold subexpressions into single `Expr::Constant` nodes, significantly speeding up downstream evaluations.
+## Interpretation
 
-### B. Full Expression Parsing & Evaluation (`interp`)
-- **Zero-Copy Lexing**: `tinyexpr-rs` utilizes a zero-copy slice tokenizer (`Tokenizer<'a>`), avoiding String allocations during parsing.
-- **Parse & Compile Cost**: Full string tokenization, recursive descent parsing, constant folding, and AST evaluation complete in **~294 nanoseconds** for standard arithmetic expressions, providing sub-microsecond throughput for dynamically parsed user inputs.
-
----
-
-## 3. Conclusion & Recommendations
-- **Pre-compiling**: For high-frequency evaluation (e.g. plotting or looping over millions of data points), callers should invoke `compile()` once and reuse `eval(&ast)` to achieve maximum throughput.
-- **Safety Tradeoff**: `tinyexpr-rs` provides 100% memory safety, zero undefined behavior risks, and safe closure support, maintaining sub-microsecond evaluation speed while guaranteeing zero pointer corruption.
+The Rust AST evaluator is materially slower than the C implementation on this host, chiefly because it uses enum dispatch, `Vec` argument evaluation, and safe closure-capable abstractions. Compile once and call `eval` repeatedly for hot paths; use `interp` when parsing each input is required. The numbers above document the current run only and should not be compared directly to the superseded August 2 report.

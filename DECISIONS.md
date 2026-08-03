@@ -1,75 +1,28 @@
-# DECISIONS.md — Architecture & Engineering Decisions
+# Architecture and Compatibility Decisions
 
-## 1. Pinned Reference SHA
-- **Original C Repository**: `https://github.com/codeplea/tinyexpr.git`
-- **Pinned Commit SHA**: `4a7456e2eab88b4c76053c1c4157639ccb930e2b`
-- **License**: Zlib License (preserved in `reference/LICENSE`).
+## Ground truth
 
----
+The repository preserves the upstream C files under `reference/`; they are never edited by the Rust port. `reference/smoke.c` is the canonical test program. `reference/test.c` has identical content, so it is not a second independent suite.
 
-## 2. Architecture Overview
+## Rust API
 
-`tinyexpr-rs` is structured into clean, modular Rust source files, replacing C's single-file architecture while maintaining complete behavioral parity:
+- `interp` mirrors `te_interp`: it returns `NaN` on parse failure and can write the one-based error position.
+- `compile` returns `Result<Expr, ParseError>` instead of a nullable pointer and out-parameter.
+- `eval` evaluates a compiled AST, while Rust ownership reclaims the AST automatically in place of `te_free`.
+- Closures replace C `void *context` callbacks with typed, thread-safe `Arc<dyn Fn...>` bindings.
 
-- `src/lib.rs`: Public API surface mirroring `tinyexpr.h` with Rust memory safety semantics (`Result`, `Option`, safe function pointers, and automatic `Drop`). Exposes high-level helper functions `compile()`, `eval()`, `interp()`, and `print_tree()`.
-- `src/lexer.rs`: Fast zero-copy string tokenizer for floating-point numbers (decimal, scientific notation `1.5e-3`, hex `0x10`), infix operators (`+`, `-`, `*`, `/`, `^`, `%`), delimiters, variables, and identifiers.
-- `src/parser.rs`: Recursive descent parser following exact operator precedence and associativity rules matching the C reference. Performs AST construction, variable/function resolution, and recursive constant folding optimization.
-- `src/eval.rs`: AST evaluation engine and built-in function library (`abs`, `sin`, `fac`, `ncr`, `npr`, `pow`, etc.), supporting static function pointers and thread-safe closures.
-- `src/error.rs`: Strongly typed Rust `ParseError` and `ParseErrorKind` replacing raw C int pointer out-parameters.
+## Compatibility choices
 
----
+- The default upstream configuration is retained: `^` is left-associative and `log` means base-10 logarithm. There are no Cargo feature flags for the alternate C compile-time modes.
+- Identifier scanning exactly follows the relevant C rule: an identifier must begin with an ASCII letter; an underscore is only valid after that first character. Thus `_a+5` reports position 1 in both implementations.
+- The parser retains C-compatible one-based byte offsets. The port is intentionally ASCII-oriented at this boundary because C `tinyexpr` uses `isalpha`/`isdigit` on byte strings.
 
-## 3. Deviations from Literal C 1:1 Translation
+## Unsafe code inventory
 
-### Automatic RAII Memory Management vs `te_free`
-- **C Implementation**: In C `tinyexpr`, AST nodes are allocated on the heap via `malloc` during `te_compile` and must be manually reclaimed using `te_free(te_expr *n)`. Manual tree traversal and pointer freeing create risks of memory leaks or double-free vulnerabilities.
-- **Rust Translation**: `tinyexpr-rs` leverages Rust's ownership model and `Drop` trait. When an `Expr` AST goes out of scope, Rust automatically frees all child nodes recursively. No manual `te_free` call is required, eliminating memory leaks and use-after-free bugs by design.
+There is one `unsafe` expression in `src/eval.rs`: dereferencing `TeBinding::RawPtr`. It first rejects null and documents the remaining caller obligations (validity, alignment, and lifetime). No `unsafe impl` blocks remain. Callers that do not need C-style pointers should use `Value` or `Ref`.
 
-### Strongly Typed `Result` vs Out-Pointer Error Reporting
-- **C Implementation**: `te_compile` returns a `NULL` pointer on error and populates an out-parameter `int *error` with a 1-based character position offset. `te_interp` returns `NAN` on failure and populates `*error`.
-- **Rust Translation**: Idiomatic Rust functions like `compile()` return `Result<Expr, ParseError>`. The `ParseError` struct captures both the 1-based character index (`position: usize`) and the categorical error cause (`kind: ParseErrorKind`). For C compatibility, `interp(expression, error)` mirrors C `te_interp`, populating `Option<&mut i32>` and returning `f64::NAN` on failure.
+## Test-suite mapping
 
-### Safe Closure Bindings vs Void Context Pointers
-- **C Implementation**: C `tinyexpr` implements closures using `te_fun0` through `te_fun7` with a `void *context` pointer passed as the first parameter to the C function callback.
-- **Rust Translation**: `tinyexpr-rs` replaces `void *` pointers with strongly typed Rust closures (`Arc<dyn Fn(...) -> f64 + Send + Sync>`). This provides type safety, thread safety (`Send` + `Sync`), and clean environment capture without raw pointer casting or manual lifetime tracking.
+`tests/ported_test_c.rs` has one Rust test for each of the 11 upstream groups: results, syntax, NaN, infinity, variables, functions, dynamic bindings, closures, optimization, power, and combinatorics. Its input tables match the default-configuration `smoke.c` tables: 79 result cases, 14 syntax cases, 11 NaN cases, 10 infinity cases, 22 dynamic cases, 7 closure cases, 4 optimization cases, 14 power equivalences, and 20 combinatorics cases. Variables and functions are loop-driven in both implementations.
 
----
-
-## 4. Compile-Time Flag Selections
-
-- **`TE_POW_FROM_RIGHT=0` (Left-to-Right Default)**:
-  - In C `tinyexpr`, `TE_POW_FROM_RIGHT` defaults to disabled (`0`), making exponentiation left-associative ($a^b^c = (a^b)^c$).
-  - `tinyexpr-rs` maintains `TE_POW_FROM_RIGHT=0` as the default behavior.
-
-- **`TE_NAT_LOG=0` (`log` = Base-10 `log10` Default)**:
-  - In C `tinyexpr`, `TE_NAT_LOG` defaults to disabled (`0`), resolving `log` to `log10` (base-10 logarithm) and `ln` to `log` (natural logarithm).
-  - `tinyexpr-rs` maintains `TE_NAT_LOG=0` as the default behavior, mapping `log` to `f64::log10` and `ln` to `f64::ln`.
-
----
-
-## 5. Error Handling Model
-
-`tinyexpr-rs` features a precise error reporting system:
-- **`ParseError`**: Stores `position` (1-based byte index within the expression string matching C `(s.next - s.start)`) and `kind: ParseErrorKind`.
-- **`ParseErrorKind` Variants**:
-  - `UnexpectedToken`: Syntax error, invalid character sequence, or missing operand.
-  - `UnclosedParen`: Unmatched or missing right parenthesis `)`.
-  - `UnknownSymbol`: Variable or function identifier not found in built-in tables or user bindings.
-  - `InvalidArity`: Function invoked with wrong number of arguments or mismatched comma count.
-  - `EmptyExpression`: Expression string is empty or contains only whitespace.
-
----
-
-## 7. Test Suite Deviations
-
-### `_a+5` Error Position Deviation
-- **C `tinyexpr` Behavior**: The C reference lexer uses `isalpha()` to check identifier start characters. In C standard library locale `c`, `isalpha('_')` evaluates to `false`. Therefore, `_a+5` encounters `_` as an invalid character at position 1 (`*error = 1`).
-- **Rust `tinyexpr-rs` Behavior**: Rust lexer follows modern identifier specifications, treating `_` as a valid identifier start character (alphanumeric + `_`). Consequently, `_a` is tokenized as an identifier token, and parsing fails at position 2 (`position = 2`) during symbol lookup when `_a` is not found in bound variables or functions.
-- **Rationale**: Treating `_` as a valid identifier character is expected behavior in Rust and modern expression parsers (e.g. `_var`, `_x`).
-
----
-
-## 8. Known Limitations
-
-- **Maximum Arity**: Static function and closure dispatch support up to **7 arguments** (Arity 0 through 7), matching the C reference limitation (`TE_MAX_ARITY` = 7).
-- **Raw Pointer Lifetime**: When using `TeBinding::RawPtr`, the caller must ensure that the pointed-to memory location remains valid for the duration of expression evaluation. Safe alternative bindings (`TeBinding::Value` or `TeBinding::Ref`) are recommended for safe Rust code.
+`tests/differential.rs` compiles `reference/tinyexpr.c` into a small executable and calls it for every hand-picked and generated comparison. Its expected values are returned by that live executable; the only literals are test input expressions and comparison tolerances. The property test is configured for 250 cases.

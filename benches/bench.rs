@@ -92,7 +92,10 @@ fn bench_interp_complex(c: &mut Criterion) {
 
     group.bench_function("unparsed_log_exp_multi_term", |b| {
         b.iter(|| {
-            black_box(interp(black_box("ln(2.5+1) + log10(2.5+2) + exp(2.5/10)"), None));
+            black_box(interp(
+                black_box("ln(2.5+1) + log10(2.5+2) + exp(2.5/10)"),
+                None,
+            ));
         })
     });
 

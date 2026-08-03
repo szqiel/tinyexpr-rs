@@ -77,12 +77,12 @@ All built-in functions are stored in alphabetical order to allow binary search l
 - **`TE_POW_FROM_RIGHT`**:
   - *Default (Disabled)*: Exponentiation is Left-to-Right associative ($a^b^c = (a^b)^c$).
   - *Enabled*: Right-to-Left associative ($a^b^c = a^{(b^c)}$) and $-a^b = -(a^b)$.
-  - **Decision for Rust Port**: Port default behavior (Left-to-Right) with support for right-associative via cargo feature flag `pow_from_right` or configuration option.
+- **Rust port**: Preserves the default left-to-right behavior. No Cargo feature flag exposes the alternate C compile-time mode.
 
 - **`TE_NAT_LOG`**:
   - *Default (Disabled)*: `log` resolves to `log10` (base-10). `ln` resolves to natural log (`log`).
   - *Enabled*: `log` resolves to `log` (natural log).
-  - **Decision for Rust Port**: Port default behavior (`log` = `log10`) with feature flag `nat_log`.
+- **Rust port**: Preserves the default behavior (`log` = `log10`). No Cargo feature flag exposes the alternate C compile-time mode.
 
 ---
 
@@ -97,6 +97,8 @@ All built-in functions are stored in alphabetical order to allow binary search l
 ---
 
 ## 6. Test Suite Inventory (`smoke.c`)
+
+`smoke.c` is the canonical upstream test program. `test.c` is an identical duplicate in the vendored source tree. The full, counted inventory is maintained in `VERIFICATION.md`.
 
 Categorized cases present in original `smoke.c`:
 - **Basic Arithmetic & Order of Operations**: `1`, `(1)`, `2+1`, `(((2+(1))))`, `3+2+4`, `(3+2)+4`, `3*2*4`, `3-2-4`, `3/2/4`, etc.

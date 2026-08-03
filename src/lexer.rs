@@ -88,9 +88,10 @@ impl<'a> Tokenizer<'a> {
             return (Token::Number(val), self.cursor);
         }
 
-        // 2. Try parsing an identifier (alpha/underscore start, alphanumeric/_ continuation)
+        // 2. Try parsing an identifier.  This deliberately matches C `isalpha()`:
+        // an underscore may continue an identifier but cannot start one.
         let first_char = remaining.chars().next().unwrap();
-        if first_char.is_ascii_alphabetic() || first_char == '_' {
+        if first_char.is_ascii_alphabetic() {
             let mut len = 0;
             for c in remaining.chars() {
                 if c.is_ascii_alphanumeric() || c == '_' {
@@ -351,7 +352,8 @@ mod tests {
         assert_eq!(tokenizer.next_token(), (Token::Identifier("sin"), 8));
         assert_eq!(tokenizer.next_token(), (Token::Identifier("atan2"), 14));
         assert_eq!(tokenizer.next_token(), (Token::Identifier("my_var_1"), 23));
-        assert_eq!(tokenizer.next_token(), (Token::Identifier("_foo"), 28));
+        assert_eq!(tokenizer.next_token(), (Token::Invalid('_', 25), 25));
+        assert_eq!(tokenizer.next_token(), (Token::Identifier("foo"), 28));
         assert_eq!(tokenizer.next_token(), (Token::Identifier("var_2_bar"), 38));
         assert_eq!(tokenizer.next_token(), (Token::End, 38));
     }

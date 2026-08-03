@@ -45,7 +45,11 @@ impl ParseError {
 
 impl std::fmt::Display for ParseError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Parse error at position {}: {}", self.position, self.kind)
+        write!(
+            f,
+            "Parse error at position {}: {}",
+            self.position, self.kind
+        )
     }
 }
 

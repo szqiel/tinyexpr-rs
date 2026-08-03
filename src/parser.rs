@@ -5,8 +5,8 @@
 
 use crate::error::{ParseError, ParseErrorKind};
 use crate::eval::{
-    add, comma, divide, eval, fmod, mul, negate, pow, sub, BuiltinVar, ClosureFn, Expr,
-    FunctionFn, VarBinding,
+    add, comma, divide, eval, fmod, mul, negate, pow, sub, BuiltinVar, ClosureFn, Expr, FunctionFn,
+    VarBinding,
 };
 use crate::lexer::{InfixOp, Token, Tokenizer};
 
@@ -74,7 +74,11 @@ impl<'a, 'b> Parser<'a, 'b> {
         let mut root = self.parse_list()?;
 
         if self.current_token != Token::End {
-            let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+            let pos = if self.current_pos == 0 {
+                1
+            } else {
+                self.current_pos
+            };
             return Err(ParseError::new(pos, ParseErrorKind::UnexpectedToken));
         }
 
@@ -218,7 +222,11 @@ impl<'a, 'b> Parser<'a, 'b> {
                     return self.parse_builtin(builtin);
                 }
 
-                let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+                let pos = if self.current_pos == 0 {
+                    1
+                } else {
+                    self.current_pos
+                };
                 Err(ParseError::new(pos, ParseErrorKind::UnknownSymbol))
             }
 
@@ -226,7 +234,11 @@ impl<'a, 'b> Parser<'a, 'b> {
                 self.advance();
                 let inner = self.parse_list()?;
                 if self.current_token != Token::CloseParen {
-                    let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+                    let pos = if self.current_pos == 0 {
+                        1
+                    } else {
+                        self.current_pos
+                    };
                     return Err(ParseError::new(pos, ParseErrorKind::UnclosedParen));
                 }
                 self.advance();
@@ -234,7 +246,11 @@ impl<'a, 'b> Parser<'a, 'b> {
             }
 
             _ => {
-                let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+                let pos = if self.current_pos == 0 {
+                    1
+                } else {
+                    self.current_pos
+                };
                 Err(ParseError::new(pos, ParseErrorKind::UnexpectedToken))
             }
         }
@@ -300,12 +316,24 @@ impl<'a, 'b> Parser<'a, 'b> {
                     is_pure: false,
                 })
             }
-            TeBinding::Closure2(c) => self.parse_closure_args_expr(2, ClosureFn::C2(c.clone()), name_str),
-            TeBinding::Closure3(c) => self.parse_closure_args_expr(3, ClosureFn::C3(c.clone()), name_str),
-            TeBinding::Closure4(c) => self.parse_closure_args_expr(4, ClosureFn::C4(c.clone()), name_str),
-            TeBinding::Closure5(c) => self.parse_closure_args_expr(5, ClosureFn::C5(c.clone()), name_str),
-            TeBinding::Closure6(c) => self.parse_closure_args_expr(6, ClosureFn::C6(c.clone()), name_str),
-            TeBinding::Closure7(c) => self.parse_closure_args_expr(7, ClosureFn::C7(c.clone()), name_str),
+            TeBinding::Closure2(c) => {
+                self.parse_closure_args_expr(2, ClosureFn::C2(c.clone()), name_str)
+            }
+            TeBinding::Closure3(c) => {
+                self.parse_closure_args_expr(3, ClosureFn::C3(c.clone()), name_str)
+            }
+            TeBinding::Closure4(c) => {
+                self.parse_closure_args_expr(4, ClosureFn::C4(c.clone()), name_str)
+            }
+            TeBinding::Closure5(c) => {
+                self.parse_closure_args_expr(5, ClosureFn::C5(c.clone()), name_str)
+            }
+            TeBinding::Closure6(c) => {
+                self.parse_closure_args_expr(6, ClosureFn::C6(c.clone()), name_str)
+            }
+            TeBinding::Closure7(c) => {
+                self.parse_closure_args_expr(7, ClosureFn::C7(c.clone()), name_str)
+            }
         }
     }
 
@@ -341,7 +369,11 @@ impl<'a, 'b> Parser<'a, 'b> {
         if self.current_token == Token::OpenParen {
             self.advance();
             if self.current_token != Token::CloseParen {
-                let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+                let pos = if self.current_pos == 0 {
+                    1
+                } else {
+                    self.current_pos
+                };
                 return Err(ParseError::new(pos, ParseErrorKind::UnexpectedToken));
             }
             self.advance();
@@ -356,7 +388,11 @@ impl<'a, 'b> Parser<'a, 'b> {
         name: String,
     ) -> Result<Expr<'b>, ParseError> {
         if self.current_token != Token::OpenParen {
-            let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+            let pos = if self.current_pos == 0 {
+                1
+            } else {
+                self.current_pos
+            };
             return Err(ParseError::new(pos, ParseErrorKind::UnexpectedToken));
         }
 
@@ -367,13 +403,21 @@ impl<'a, 'b> Parser<'a, 'b> {
             args.push(arg);
 
             if i < arity - 1 && self.current_token != Token::Comma {
-                let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+                let pos = if self.current_pos == 0 {
+                    1
+                } else {
+                    self.current_pos
+                };
                 return Err(ParseError::new(pos, ParseErrorKind::InvalidArity));
             }
         }
 
         if self.current_token != Token::CloseParen {
-            let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+            let pos = if self.current_pos == 0 {
+                1
+            } else {
+                self.current_pos
+            };
             return Err(ParseError::new(pos, ParseErrorKind::InvalidArity));
         }
 
@@ -393,7 +437,11 @@ impl<'a, 'b> Parser<'a, 'b> {
         name: String,
     ) -> Result<Expr<'b>, ParseError> {
         if self.current_token != Token::OpenParen {
-            let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+            let pos = if self.current_pos == 0 {
+                1
+            } else {
+                self.current_pos
+            };
             return Err(ParseError::new(pos, ParseErrorKind::UnexpectedToken));
         }
 
@@ -404,13 +452,21 @@ impl<'a, 'b> Parser<'a, 'b> {
             args.push(arg);
 
             if i < arity - 1 && self.current_token != Token::Comma {
-                let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+                let pos = if self.current_pos == 0 {
+                    1
+                } else {
+                    self.current_pos
+                };
                 return Err(ParseError::new(pos, ParseErrorKind::InvalidArity));
             }
         }
 
         if self.current_token != Token::CloseParen {
-            let pos = if self.current_pos == 0 { 1 } else { self.current_pos };
+            let pos = if self.current_pos == 0 {
+                1
+            } else {
+                self.current_pos
+            };
             return Err(ParseError::new(pos, ParseErrorKind::InvalidArity));
         }
 
@@ -428,9 +484,7 @@ impl<'a, 'b> Parser<'a, 'b> {
 pub fn optimize<'a>(expr: &mut Expr<'a>) {
     match expr {
         Expr::Constant(_) | Expr::Variable { .. } => {}
-        Expr::FunctionCall {
-            args, is_pure, ..
-        } => {
+        Expr::FunctionCall { args, is_pure, .. } => {
             for arg in args.iter_mut() {
                 optimize(arg);
             }
@@ -439,9 +493,7 @@ pub fn optimize<'a>(expr: &mut Expr<'a>) {
                 *expr = Expr::Constant(val);
             }
         }
-        Expr::ClosureCall {
-            args, is_pure, ..
-        } => {
+        Expr::ClosureCall { args, is_pure, .. } => {
             for arg in args.iter_mut() {
                 optimize(arg);
             }
