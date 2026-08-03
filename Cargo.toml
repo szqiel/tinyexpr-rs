@@ -3,7 +3,7 @@ name = "tinyexpr-rs"
 version = "0.1.0"
 edition = "2021"
 authors = ["Antigravity Hackathon Team"]
-description = "A pure, safe Rust port of codeplea/tinyexpr - recursive descent math expression parser and evaluator"
+description = "A Rust port of codeplea/tinyexpr - recursive descent math expression parser and evaluator"
 license = "Zlib"
 repository = "https://github.com/szqiel/tinyexpr-rs"
 
@@ -14,3 +14,9 @@ proptest = "1.4"
 [[bench]]
 name = "bench"
 harness = false
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"

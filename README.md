@@ -26,6 +26,8 @@ cargo bench
 The default C configuration is preserved: exponentiation is left-associative and `log` is base-10. The public `TeBinding::RawPtr` escape hatch requires the caller to provide a valid, aligned `f64` pointer for every evaluation; all other public bindings are safe Rust values, references, functions, or `Arc` closures.
 
 See [SPEC.md](SPEC.md) for the C behavior, [DECISIONS.md](DECISIONS.md) for intentional design choices, and [VERIFICATION.md](VERIFICATION.md) for the reproducible verification record.
+For measured optimization work, current bottlenecks, and benchmark methodology,
+see [PERFORMANCE_ANALYSIS.md](PERFORMANCE_ANALYSIS.md).
 
 ## License
 
