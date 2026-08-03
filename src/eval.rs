@@ -94,39 +94,61 @@ pub fn eval<'a>(expr: &Expr<'a>) -> f64 {
     match expr {
         Expr::Constant(val) => *val,
         Expr::Variable { binding, .. } => binding.get(),
-        Expr::FunctionCall { func, args, .. } => {
-            let evaluated_args: Vec<f64> = args.iter().map(eval).collect();
-            match (func, evaluated_args.as_slice()) {
-                (FunctionFn::F0(f), []) => f(),
-                (FunctionFn::F1(f), [a0]) => f(*a0),
-                (FunctionFn::F2(f), [a0, a1]) => f(*a0, *a1),
-                (FunctionFn::F3(f), [a0, a1, a2]) => f(*a0, *a1, *a2),
-                (FunctionFn::F4(f), [a0, a1, a2, a3]) => f(*a0, *a1, *a2, *a3),
-                (FunctionFn::F5(f), [a0, a1, a2, a3, a4]) => f(*a0, *a1, *a2, *a3, *a4),
-                (FunctionFn::F6(f), [a0, a1, a2, a3, a4, a5]) => f(*a0, *a1, *a2, *a3, *a4, *a5),
-                (FunctionFn::F7(f), [a0, a1, a2, a3, a4, a5, a6]) => {
-                    f(*a0, *a1, *a2, *a3, *a4, *a5, *a6)
-                }
-                _ => f64::NAN,
+        Expr::FunctionCall { func, args, .. } => match (func, args.as_slice()) {
+            (FunctionFn::F0(f), []) => f(),
+            (FunctionFn::F1(f), [a0]) => f(eval(a0)),
+            (FunctionFn::F2(f), [a0, a1]) => f(eval(a0), eval(a1)),
+            (FunctionFn::F3(f), [a0, a1, a2]) => f(eval(a0), eval(a1), eval(a2)),
+            (FunctionFn::F4(f), [a0, a1, a2, a3]) => f(eval(a0), eval(a1), eval(a2), eval(a3)),
+            (FunctionFn::F5(f), [a0, a1, a2, a3, a4]) => {
+                f(eval(a0), eval(a1), eval(a2), eval(a3), eval(a4))
             }
-        }
-        Expr::ClosureCall { closure, args, .. } => {
-            let evaluated_args: Vec<f64> = args.iter().map(eval).collect();
-            match (closure, evaluated_args.as_slice()) {
-                (ClosureFn::C0(c), []) => c(),
-                (ClosureFn::C1(c), [a0]) => c(*a0),
-                (ClosureFn::C2(c), [a0, a1]) => c(*a0, *a1),
-                (ClosureFn::C3(c), [a0, a1, a2]) => c(*a0, *a1, *a2),
-                (ClosureFn::C4(c), [a0, a1, a2, a3]) => c(*a0, *a1, *a2, *a3),
-                (ClosureFn::C5(c), [a0, a1, a2, a3, a4]) => c(*a0, *a1, *a2, *a3, *a4),
-                (ClosureFn::C6(c), [a0, a1, a2, a3, a4, a5]) => c(*a0, *a1, *a2, *a3, *a4, *a5),
-                (ClosureFn::C7(c), [a0, a1, a2, a3, a4, a5, a6]) => {
-                    c(*a0, *a1, *a2, *a3, *a4, *a5, *a6)
-                }
-                _ => f64::NAN,
+            (FunctionFn::F6(f), [a0, a1, a2, a3, a4, a5]) => {
+                f(eval(a0), eval(a1), eval(a2), eval(a3), eval(a4), eval(a5))
             }
-        }
+            (FunctionFn::F7(f), [a0, a1, a2, a3, a4, a5, a6]) => f(
+                eval(a0),
+                eval(a1),
+                eval(a2),
+                eval(a3),
+                eval(a4),
+                eval(a5),
+                eval(a6),
+            ),
+            _ => eval_invalid_call(args),
+        },
+        Expr::ClosureCall { closure, args, .. } => match (closure, args.as_slice()) {
+            (ClosureFn::C0(c), []) => c(),
+            (ClosureFn::C1(c), [a0]) => c(eval(a0)),
+            (ClosureFn::C2(c), [a0, a1]) => c(eval(a0), eval(a1)),
+            (ClosureFn::C3(c), [a0, a1, a2]) => c(eval(a0), eval(a1), eval(a2)),
+            (ClosureFn::C4(c), [a0, a1, a2, a3]) => c(eval(a0), eval(a1), eval(a2), eval(a3)),
+            (ClosureFn::C5(c), [a0, a1, a2, a3, a4]) => {
+                c(eval(a0), eval(a1), eval(a2), eval(a3), eval(a4))
+            }
+            (ClosureFn::C6(c), [a0, a1, a2, a3, a4, a5]) => {
+                c(eval(a0), eval(a1), eval(a2), eval(a3), eval(a4), eval(a5))
+            }
+            (ClosureFn::C7(c), [a0, a1, a2, a3, a4, a5, a6]) => c(
+                eval(a0),
+                eval(a1),
+                eval(a2),
+                eval(a3),
+                eval(a4),
+                eval(a5),
+                eval(a6),
+            ),
+            _ => eval_invalid_call(args),
+        },
     }
+}
+
+/// Preserves the old evaluator's left-to-right evaluation for malformed public ASTs.
+fn eval_invalid_call(args: &[Expr<'_>]) -> f64 {
+    for arg in args {
+        let _ = eval(arg);
+    }
+    f64::NAN
 }
 
 // Built-in functions matching C reference exactly

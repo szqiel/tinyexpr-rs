@@ -1,36 +1,71 @@
-# Benchmark Sanity Check — 2026-08-03
+# Benchmark Report
 
-These are fresh local measurements, not portability guarantees. They were collected on the Windows x86_64 host available to this repository, using GCC 14.2.0 and the Rust stable GNU toolchain.
+## Status and scope
 
-- C: `reference/benchmark.c` plus `reference/tinyexpr.c`, compiled with `gcc -O2`; each workload uses its built-in 100,000,000 iterations.
-- Rust: `cargo bench --bench bench -- --warm-up-time 0.1 --measurement-time 0.1 --sample-size 10`. The abbreviated Criterion configuration is a sanity check chosen to fit the execution limit; use the normal `cargo bench` command for stable comparison work.
-- Criterion used its Plotters fallback because Gnuplot was unavailable. Short samples showed outliers, so ranges—not a single pseudo-precise number—are reported.
+This report records a reproducible Rust benchmark checkpoint from 2026-08-03.
+It does **not** claim a final end-to-end win over C: the current C benchmark
+uses a different timing harness and its historical numbers were collected with
+`gcc -O2`. A final comparative table will be published only after both sides
+are measured with a shared workload protocol and `gcc -O3` for C.
 
-## C reference
+## Reproduce the Rust measurement
 
-| Expression | Native arithmetic | `te_interp` |
-| --- | ---: | ---: |
-| `a+5` | 5.02 ns/eval | 11.53 ns/eval |
-| `5+a+5` | 5.07 ns/eval | 20.77 ns/eval |
-| `abs(a+5)` | 5.01 ns/eval | 18.64 ns/eval |
-| `sqrt(a^1.5+a^2.5)` | 56.42 ns/eval | 102.00 ns/eval |
-| `a+(5*2)` | 5.00 ns/eval | 11.94 ns/eval |
-| `(a+5)*2` | 5.07 ns/eval | 21.53 ns/eval |
-| `1/(a+1)+2/(a+2)+3/(a+3)` | 5.57 ns/eval | 73.70 ns/eval |
+Run from the repository root:
 
-## Rust Criterion ranges
+```bash
+cargo bench --bench bench
+```
 
-| Workload | Fresh range |
-| --- | ---: |
-| `interp("5+10")` | 533–551 ns/eval |
-| `interp("sqrt(3^2 + 4^2)")` | 1.64–1.82 µs/eval |
-| `interp` rational expression | 3.39–3.58 µs/eval |
-| compiled `eval("a+5")` | 74–78 ns/eval |
-| compiled `eval("5+a+5")` | 154–170 ns/eval |
-| compiled `eval("abs(a+5)")` | 132–146 ns/eval |
-| compiled `eval("sqrt(a^1.5+a^2.5)")` | 345–437 ns/eval |
-| compiled `eval` rational expression | 630–735 ns/eval |
+The release profile is intentionally explicit:
 
-## Interpretation
+```toml
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+```
 
-The Rust AST evaluator is materially slower than the C implementation on this host, chiefly because it uses enum dispatch, `Vec` argument evaluation, and safe closure-capable abstractions. Compile once and call `eval` repeatedly for hot paths; use `interp` when parsing each input is required. The numbers above document the current run only and should not be compared directly to the superseded August 2 report.
+Criterion 0.5 used its default three-second warm-up, five-second measurement,
+and 100 samples. Results below are 95% confidence intervals from the Windows
+x86_64 development host with the stable GNU Rust toolchain. Gnuplot was absent,
+so Criterion used its Plotters backend; that affects chart generation, not
+timing.
+
+## Before/after: direct evaluator arguments
+
+The original evaluator allocated a `Vec<f64>` for every evaluated AST call.
+The current evaluator dispatches on arity and evaluates child expressions
+directly, preserving left-to-right order and retaining the former malformed-AST
+behavior. The complete verification record is in
+[`../PERFORMANCE_ANALYSIS.md`](../PERFORMANCE_ANALYSIS.md).
+
+| Workload | Before | After | Measured change |
+| --- | ---: | ---: | ---: |
+| `interp("5+10")` | 546.75-554.24 ns | 477.21-491.19 ns | 7.8-11.6% faster |
+| `interp` pythagoras | 1.6390-1.6613 us | 1.3870-1.4087 us | 14.6-17.1% faster |
+| `interp` rational | 3.7274-3.8048 us | 3.1518-3.2112 us | 14.6-17.9% faster |
+| compiled `eval("a+5")` | 67.989-69.436 ns | 19.832-20.309 ns | 70.5-71.2% faster |
+| compiled `eval("5+a+5")` | 133.20-136.56 ns | 33.141-33.689 ns | 74.1-74.9% faster |
+| compiled `eval("abs(a+5)")` | 130.34-134.80 ns | 28.361-28.833 ns | 77.2-78.0% faster |
+| compiled `eval` power/sqrt | 328.66-334.87 ns | 146.06-147.70 ns | 55.1-56.3% faster |
+| compiled `eval` rational | 551.80-565.53 ns | 114.47-116.54 ns | 78.9-79.5% faster |
+
+The values above are comparisons of consecutive Criterion runs on the same
+host, not portable performance guarantees. Criterion reported each listed
+improvement as statistically significant (`p < 0.05`).
+
+## C comparison requirements
+
+The vendored reference stays read-only. To build its benchmark without
+modifying it, write the binary outside `reference/`:
+
+```bash
+gcc -O3 reference/tinyexpr.c reference/benchmark.c -I reference -o target/c_benchmark
+./target/c_benchmark
+```
+
+The C program measures repeated `te_eval` of a precompiled expression, while
+the Rust suite separately reports `eval` and parse-plus-evaluate (`interp`).
+A final comparison must retain this distinction and record compiler versions,
+CPU/OS details, exact commands, iteration counts, and all raw outputs.
